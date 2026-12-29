@@ -1,0 +1,902 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Apprendre le coréen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  /* Concept : un site d’apprentissage en trois modes (leçons, cartes, quiz) : ambre pour l’accent, violet pour les étiquettes, bleu pour la romanisation. */
+  --bg:#F6F6FA; --surface:#FFFFFF; --ink:#1C1B2E; --muted:#5F5C78; --line:#E1E0EC;
+  --amber:#F2A100; --amber-ink:#7A4E00; --amber-soft:#FFF0CC;
+  --violet:#5B3FD1; --violet-soft:#EBE7FB; --blue:#2860D8;
+  --good:#17804F; --good-soft:#DCF3E7; --bad:#C63B33; --bad-soft:#FBE3E1;
+  --f-display:"Bricolage Grotesque","Noto Sans KR",system-ui,sans-serif;
+  --f-body:"Figtree","Noto Sans KR",system-ui,sans-serif;
+  --f-ko:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13121D; --surface:#1D1C2B; --ink:#EEEDF8; --muted:#A3A1BB; --line:#2F2E44;
+    --amber:#F7B531; --amber-ink:#F7C566; --amber-soft:#3A2C0E;
+    --violet:#A895FF; --violet-soft:#2A2548; --blue:#86AAFF;
+    --good:#52D393; --good-soft:#12301F; --bad:#FF8981; --bad-soft:#3A1816;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13121D; --surface:#1D1C2B; --ink:#EEEDF8; --muted:#A3A1BB; --line:#2F2E44;
+  --amber:#F7B531; --amber-ink:#F7C566; --amber-soft:#3A2C0E;
+  --violet:#A895FF; --violet-soft:#2A2548; --blue:#86AAFF;
+  --good:#52D393; --good-soft:#12301F; --bad:#FF8981; --bad-soft:#3A1816;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink);
+  font:16px/1.55 var(--f-body);
+  padding-block:0 56px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.wrap{max-width:900px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+h1,h2,h3,h4{text-wrap:balance;margin:0}
+p{margin:0}
+
+/* En-tête */
+.hero{position:relative;overflow:hidden;padding-block:30px 18px}
+.hero .ghost{position:absolute;right:-4px;bottom:-14px;font:700 clamp(5rem,22vw,9.5rem)/1 var(--f-ko);color:var(--line);pointer-events:none;user-select:none;z-index:0}
+.hero>*:not(.ghost){position:relative;z-index:1}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber-ink)}
+.hero h1{font:800 clamp(2.1rem,7vw,3.4rem)/1.02 var(--f-display);margin-top:6px;letter-spacing:-.02em}
+.hero .sub{color:var(--muted);margin-top:8px;max-width:46ch}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-weight:700}
+
+/* Barre */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);padding-block:8px 10px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.tab{border:0;background:transparent;border-radius:9px;min-height:44px;font-weight:600;color:var(--muted)}
+.tab[aria-current="page"]{background:var(--amber);color:#1C1B2E}
+.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.chip{flex:0 0 auto;min-width:46px;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--surface);border-radius:999px;font-weight:600;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scopeline{font-size:.88rem;color:var(--muted);margin-top:8px}
+.scopeline b{color:var(--ink)}
+
+main{padding-top:22px;min-height:50vh}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1C1B2E}
+.btn.good{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.btn.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.btn[aria-pressed="true"]{background:var(--violet-soft);border-color:var(--violet);color:var(--violet)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Vue d’ensemble */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.wcard{position:relative;text-align:left;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:132px;display:flex;flex-direction:column;gap:4px}
+.wcard:hover{border-color:var(--amber)}
+.wcard .n{font:800 .8rem var(--f-display);letter-spacing:.1em;color:var(--amber-ink)}
+.wcard h3{font:700 1.15rem/1.2 var(--f-display)}
+.wcard .kg{position:absolute;right:10px;top:6px;font:700 2.4rem/1 var(--f-ko);color:var(--line)}
+.wcard .meta{margin-top:auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:10px}
+.bartrack{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.bartrack i{display:block;height:100%;background:var(--good)}
+
+/* Leçon */
+.fhead{display:flex;gap:16px;align-items:flex-start;margin-bottom:6px}
+.fnum{flex:0 0 auto;width:56px;height:64px;border-radius:0 0 14px 14px;background:var(--amber);color:#1C1B2E;font:800 1.7rem/64px var(--f-display);text-align:center}
+.fhead h2{font:800 clamp(1.6rem,5vw,2.2rem)/1.1 var(--f-display);letter-spacing:-.01em}
+.fhead .ko{font:500 1rem var(--f-ko);color:var(--muted);margin-top:4px}
+.intro{color:var(--muted);margin:10px 0 4px}
+.sec{margin-top:28px}
+.sec>h3{font:700 1.2rem/1.2 var(--f-display);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.sec>h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.sec p{margin-bottom:10px;max-width:68ch}
+.bul{margin:0 0 10px;padding-left:1.2rem;max-width:68ch}
+.bul li{margin-bottom:5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;min-width:0}
+.tile b{display:block;font:700 1.7rem/1.2 var(--f-ko)}
+.tile i{display:block;font-style:normal;font-size:.8rem;color:var(--blue);word-break:break-word}
+.tile em{display:block;font-style:normal;font-size:.78rem;color:var(--muted);word-break:break-word}
+.tiles.amber .tile{background:var(--amber-soft);border-color:transparent}
+.ex{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.exr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.15fr);gap:4px 14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.exr .k{font:700 1.15rem/1.35 var(--f-ko)}
+.exr .ro{font-size:.82rem;color:var(--blue)}
+.exr .fr{color:var(--muted);font-size:.95rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.box h4{font:700 1.05rem var(--f-display)}
+.box small{display:block;color:var(--blue);font-size:.82rem;margin-bottom:6px}
+.box p,.box .bul{font-size:.95rem}
+.note{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:12px 14px;margin:14px 0}
+.note .tag{flex:0 0 auto;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;padding:3px 8px;margin-top:2px}
+.note p{margin:0;font-size:.95rem}
+.note.remember{background:var(--violet-soft)} .note.remember .tag{background:var(--violet);color:#fff}
+.note.example{background:var(--violet-soft)} .note.example .tag{background:var(--violet);color:#fff}
+.note.warn{background:var(--amber-soft)} .note.warn .tag{background:var(--bad);color:#fff}
+.note.done{background:var(--good-soft)} .note.done .tag{background:var(--good);color:#fff}
+:root[data-theme="dark"] .note .tag{color:#13121D}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .note .tag{color:#13121D}}
+.dlg{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.dl{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dl .sp{width:28px;height:28px;border-radius:50%;background:var(--amber);color:#1C1B2E;font-weight:800;font-size:.85rem;display:grid;place-items:center}
+.dl .sp.b{background:var(--violet);color:#fff}
+:root[data-theme="dark"] .dl .sp.b{color:#13121D}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .dl .sp.b{color:#13121D}}
+.dl .k{font:700 1.08rem/1.4 var(--f-ko)}
+.dl .ro{font-size:.8rem;color:var(--blue)}
+.dl .fr{font-size:.92rem;color:var(--muted)}
+.scroll{overflow-x:auto;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line);font-size:.8rem;color:var(--blue)}
+td b{display:block;font:700 1.35rem/1.2 var(--f-ko);color:var(--ink)}
+th{font:700 1.2rem var(--f-ko);color:var(--ink);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.check label{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--good);flex:0 0 auto}
+.golist{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.go{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px}
+.go span{min-width:0}
+.fnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px;padding-top:18px;border-top:1px solid var(--line)}
+.fnav .sp{flex:1}
+
+/* Cartes */
+.deckinfo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:10px}
+.card{perspective:1200px;width:100%;height:clamp(260px,52vw,340px);cursor:pointer;display:block;border-radius:20px}
+.card .inner{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.face.back{transform:rotateY(180deg);background:var(--amber-soft);border-color:transparent}
+.face .lab{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.face .big{font:700 clamp(2.6rem,12vw,4.6rem)/1.15 var(--f-ko);overflow-wrap:anywhere}
+.face .big.long{font-size:clamp(1.8rem,7vw,2.6rem)}
+.face .big.xlong{font-size:clamp(1.4rem,5.4vw,2rem)}
+.face .big.fr{font-family:var(--f-display);font-weight:800}
+.face .small{font-size:1.05rem;color:var(--blue);font-weight:500}
+.face .small.mut{color:var(--muted)}
+.face .hint{position:absolute;bottom:14px;font-size:.78rem;color:var(--muted)}
+.ctrl{display:grid;grid-template-columns:52px 1fr 1fr 52px;gap:8px;margin-top:14px}
+.opts{margin-top:14px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:28px 18px;text-align:center;color:var(--muted)}
+.empty b{color:var(--ink)}
+@media (prefers-reduced-motion: reduce){.card .inner{transition:none}}
+
+/* Quiz */
+.qhead{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.qbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.qbar i{display:block;height:100%;background:var(--amber)}
+.qprompt{font:700 clamp(1.25rem,4.4vw,1.7rem)/1.3 var(--f-display);margin-bottom:16px;text-wrap:balance}
+.qopts{display:grid;gap:8px}
+.qo{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:54px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:1.02rem}
+.qo .kb{flex:0 0 auto;width:26px;height:26px;border-radius:7px;background:var(--bg);border:1px solid var(--line);font-size:.78rem;font-weight:700;display:grid;place-items:center;color:var(--muted)}
+.qo:hover:not(:disabled){border-color:var(--amber)}
+.qo:disabled{cursor:default}
+.qo.ok{background:var(--good-soft);border-color:var(--good)}
+.qo.ko{background:var(--bad-soft);border-color:var(--bad)}
+.qo.dim{opacity:.55}
+.why{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:.95rem}
+.why.ok{background:var(--good-soft)} .why.ko{background:var(--bad-soft)}
+.why b{display:block;margin-bottom:2px}
+.score{font:800 clamp(3rem,14vw,5rem)/1 var(--f-display);font-variant-numeric:tabular-nums}
+.score small{font-size:.4em;color:var(--muted);font-weight:700}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+.miss{display:flex;flex-direction:column;gap:6px;margin:12px 0 16px}
+.miss div{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:.92rem}
+.miss b{color:var(--good)}
+.intro-q{max-width:56ch}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="ghost" aria-hidden="true" lang="ko">한글</div>
+    <div class="eyebrow">한국어 · Coréen débutant</div>
+    <h1>Apprendre le coréen</h1>
+    <p class="sub">Un parcours complet pour débuter, à votre rythme : 13 modules, des leçons claires, des cartes de vocabulaire et des quiz pour pratiquer.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="bar" id="bar"></div>
+  <main id="app" aria-live="polite"></main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+
+/* ---------- Stockage (par visiteur, facultatif) ---------- */
+var mem={known:{},checks:{},module:'all'};
+try{var raw=localStorage.getItem('kr-apprendre-1');if(raw){var o=JSON.parse(raw);if(o&&typeof o==='object'){mem.known=o.known||{};mem.checks=o.checks||{};mem.module=o.module||'all';}}}catch(e){}
+function save(){try{localStorage.setItem('kr-apprendre-1',JSON.stringify(mem))}catch(e){}}
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---------- Données : modules ---------- */
+var MOD=[
+ {n:1,t:'Premiers mots',ko:'안녕하세요',g:'Salutations et expressions utiles dès le premier jour.'},
+ {n:2,t:'Introduction au Hangeul',ko:'한글',g:'14 consonnes, 6 voyelles et premières syllabes.'},
+ {n:3,t:'Construire des syllabes',ko:'가나다',g:'Blocs consonne + voyelle, ordre des traits, premiers mots.'},
+ {n:4,t:'Les consonnes finales',ko:'국문밥',g:'La 받침, les sept sons finaux, bien prononcer.'},
+ {n:5,t:'Se présenter',ko:'저는',g:'Nom, pays, statut. 이에요 / 예요 et 은 / 는.'},
+ {n:6,t:'Lieux et déplacements',ko:'학교에',g:'Les lieux du quotidien, la particule 에, 가요 et 와요.'},
+ {n:7,t:'Nombres et prix',ko:'얼마예요',g:'Deux séries de nombres, prix, téléphone, compteurs.'},
+ {n:8,t:'Commander à manger',ko:'주세요',g:'Plats, boissons, 주세요, choisir le bon compteur.'},
+ {n:9,t:'Goûts et préférences',ko:'좋아해요',g:'좋아해요 / 싫어해요, particule d’objet 을 / 를, négation avec 안.'},
+ {n:10,t:'Sentiments et états',ko:'이/가',g:'재미있어요, 피곤해요, 아파요, 맛있어요 et la particule 이 / 가.'},
+ {n:11,t:'Lieux et orientation',ko:'있어요',g:'있어요 / 없어요, noms de position, -도.'},
+ {n:12,t:'Heure et routines',ko:'몇 시',g:'몇 시예요 ?, les heures, heure + 에 + verbe.'},
+ {n:13,t:'Converser en coréen',ko:'같이 가요',g:'Carte des particules et conversations complètes, tout relier.'}
+];
+function mod(n){return MOD[n-1]}
+
+/* ---------- Données : vocabulaire ---------- */
+var V=[];
+function add(w,cat,rows){rows.forEach(function(r){V.push({id:w+':'+r[0],w:w,cat:cat,ko:r[0],rom:r[1],fr:r[2]})})}
+add(1,'Expressions',[
+ ['안녕하세요','an-nyeong-ha-se-yo','Bonjour / Salut (poli)'],
+ ['감사합니다','gam-sa-ham-ni-da','Merci'],
+ ['죄송합니다','joe-song-ham-ni-da','Je suis désolé(e)'],
+ ['네','ne','Oui'],
+ ['아니요','a-ni-yo','Non'],
+ ['다시 말해 주세요','da-si mal-hae ju-se-yo','Répétez, s’il vous plaît'],
+ ['잘 모르겠어요','jal mo-reu-ge-sseo-yo','Je ne comprends pas'],
+ ['질문 있어요','jil-mun i-sseo-yo','J’ai une question'],
+ ['천천히 말해 주세요','cheon-cheon-hi mal-hae ju-se-yo','Parlez lentement, s’il vous plaît']
+]);
+add(1,'Mots',[
+ ['한국어','han-gu-geo','La langue coréenne'],
+ ['한글','han-geul','L’alphabet coréen (le système d’écriture)']
+]);
+add(2,'Lettres',[
+ ['ㄱ','g / k','Consonne · nom : 기역'],['ㄴ','n','Consonne · nom : 니은'],['ㄷ','d / t','Consonne · nom : 디귿'],
+ ['ㄹ','r / l','Consonne · nom : 리을'],['ㅁ','m','Consonne · nom : 미음'],['ㅂ','b / p','Consonne · nom : 비읍'],
+ ['ㅅ','s','Consonne · nom : 시옷'],['ㅇ','ng / muet','Consonne · nom : 이응'],['ㅈ','j','Consonne · nom : 지읒'],
+ ['ㅊ','ch','Consonne aspirée · nom : 치읓'],['ㅋ','k','Consonne aspirée · nom : 키읔'],['ㅌ','t','Consonne aspirée · nom : 티읕'],
+ ['ㅍ','p','Consonne aspirée · nom : 피읖'],['ㅎ','h','Consonne · nom : 히읗'],
+ ['ㅏ','a','Voyelle · comme « a » dans « papa »'],
+ ['ㅓ','eo','Voyelle · « o » ouvert, comme dans « porte »'],
+ ['ㅗ','o','Voyelle · « o » fermé, comme dans « beau »'],
+ ['ㅜ','u','Voyelle · « ou », comme dans « fou »'],
+ ['ㅡ','eu','Voyelle · n’existe pas en français : lèvres à plat'],
+ ['ㅣ','i','Voyelle · comme « i » dans « ici »']
+]);
+add(2,'Mots',[
+ ['자모','ja-mo','Les lettres (consonnes et voyelles)'],
+ ['자음','ja-eum','Consonne'],['모음','mo-eum','Voyelle'],['음절','eum-jeol','Syllabe']
+]);
+add(3,'Mots',[
+ ['우유','u-yu','Lait'],['아이','a-i','Enfant'],['오이','o-i','Concombre'],['나무','na-mu','Arbre'],
+ ['고기','go-gi','Viande'],['바다','ba-da','Mer'],['구두','gu-du','Chaussures de ville'],['도시','do-si','Ville'],
+ ['어머니','eo-meo-ni','Mère'],['아버지','a-beo-ji','Père']
+]);
+add(4,'Mots',[
+ ['국','guk','Soupe'],['문','mun','Porte'],['밥','bap','Riz cuit, repas'],['집','jip','Maison'],['산','san','Montagne'],
+ ['옷','ot','Vêtement'],['달','dal','Lune'],['밤','bam','Nuit'],['강','gang','Fleuve'],
+ ['받침','bat-chim','Consonne finale (en bas du bloc)'],
+ ['초성','cho-seong','Son initial (première consonne du bloc)'],
+ ['중성','jung-seong','Son du milieu (la voyelle)'],
+ ['종성','jong-seong','Son final (la 받침)']
+]);
+add(5,'Pays',[
+ ['베트남','be-teu-nam','Vietnam'],['중국','jung-guk','Chine'],['일본','il-bon','Japon'],['미국','mi-guk','États-Unis'],
+ ['캐나다','kae-na-da','Canada'],['프랑스','peu-rang-seu','France'],['독일','do-gil','Allemagne'],['몽골','mong-gol','Mongolie'],
+ ['태국','tae-guk','Thaïlande'],['한국','han-guk','Corée']
+]);
+add(5,'Mots',[
+ ['사람','sa-ram','Personne (après un pays : nationalité)'],['학생','hak-saeng','Étudiant(e)'],
+ ['교환학생','gyo-hwan-hak-saeng','Étudiant(e) en échange'],['대학생','dae-hak-saeng','Étudiant(e) à l’université'],
+ ['선생님','seon-saeng-nim','Professeur'],['저는','jeo-neun','Moi, je (forme humble)']
+]);
+add(5,'Expressions',[
+ ['이름이 뭐예요?','i-reu-mi mwo-ye-yo','Comment vous appelez-vous ?'],
+ ['어느 나라에서 왔어요?','eo-neu na-ra-e-seo wa-sseo-yo','Vous venez de quel pays ?'],
+ ['학생이에요?','hak-saeng-i-e-yo','Êtes-vous étudiant(e) ?'],
+ ['저는 … 에서 왔어요','jeo-neun … e-seo wa-sseo-yo','Je viens de …']
+]);
+add(6,'Lieux',[
+ ['학교','hak-gyo','École'],['교실','gyo-sil','Salle de classe'],['도서관','do-seo-gwan','Bibliothèque'],
+ ['기숙사','gi-suk-sa','Résidence universitaire'],['식당','sik-dang','Cafétéria, restaurant'],['은행','eun-haeng','Banque'],
+ ['병원','byeong-won','Hôpital'],['카페','ka-pe','Café'],['편의점','pyeon-ui-jeom','Supérette']
+]);
+add(6,'Expressions',[
+ ['어디','eo-di','Où'],['어디에 가요?','eo-di-e ga-yo','Où allez-vous ?'],
+ ['가요','ga-yo','Je vais (verbe 가다, en m’éloignant)'],['와요','wa-yo','Je viens (verbe 오다, vers ici)'],
+ ['에','e','Particule de destination (« vers, à »)']
+]);
+add(7,'Nombres',[
+ ['일','il','1 · sino-coréen'],['이','i','2 · sino-coréen'],['삼','sam','3 · sino-coréen'],['사','sa','4 · sino-coréen'],
+ ['오','o','5 · sino-coréen'],['육','yuk','6 · sino-coréen'],['칠','chil','7 · sino-coréen'],['팔','pal','8 · sino-coréen'],
+ ['구','gu','9 · sino-coréen'],['십','sip','10 · sino-coréen'],['백','baek','100 · sino-coréen'],
+ ['천','cheon','1 000 · sino-coréen'],['만','man','10 000 · sino-coréen'],
+ ['하나','ha-na','1 · coréen natif'],['둘','dul','2 · coréen natif'],['셋','set','3 · coréen natif'],
+ ['넷','net','4 · coréen natif'],['다섯','da-seot','5 · coréen natif'],['여섯','yeo-seot','6 · coréen natif'],
+ ['일곱','il-gop','7 · coréen natif'],['여덟','yeo-deol','8 · coréen natif'],['아홉','a-hop','9 · coréen natif'],
+ ['열','yeol','10 · coréen natif']
+]);
+add(7,'Compteurs',[
+ ['개','gae','Compteur général (objets, pièces)'],['명','myeong','Compteur des personnes'],
+ ['잔','jan','Compteur des tasses et verres'],['병','byeong','Compteur des bouteilles'],['권','gwon','Compteur des livres']
+]);
+add(7,'Expressions',[
+ ['원','won','Won, la monnaie coréenne'],['얼마예요?','eol-ma-ye-yo','Combien ça coûte ?'],
+ ['전화번호','jeon-hwa-beon-ho','Numéro de téléphone'],['공','gong','Zéro (dans un numéro de téléphone)'],
+ ['몇','myeot','Combien de (avec un compteur)'],['이거','i-geo','Ceci']
+]);
+add(8,'Mots',[
+ ['비빔밥','bi-bim-bap','Bibimbap (riz aux légumes)'],['김밥','gim-bap','Gimbap (rouleau de riz aux algues)'],
+ ['라면','ra-myeon','Nouilles instantanées'],['김치','gim-chi','Kimchi'],['물','mul','Eau'],['커피','keo-pi','Café'],
+ ['주스','ju-seu','Jus'],['메뉴','me-nyu','Menu']
+]);
+add(8,'Compteurs',[['그릇','geu-reut','Compteur des bols (riz, soupe)']]);
+add(8,'Expressions',[
+ ['주세요','ju-se-yo','Donnez-moi, s’il vous plaît (objet)'],
+ ['뭐 드릴까요?','mwo deu-ril-kka-yo','Qu’est-ce que je vous sers ?'],
+ ['몇 개 드릴까요?','myeot gae deu-ril-kka-yo','Combien en voulez-vous ?'],
+ ['여기요 / 저기요','yeo-gi-yo / jeo-gi-yo','Excusez-moi (appeler le serveur)'],
+ ['하고','ha-go','Et (relie deux noms)'],
+ ['음료는요?','eum-nyo-neun-yo','Et comme boisson ?']
+]);
+add(9,'Expressions',[
+ ['좋아해요','jo-a-hae-yo','J’aime'],
+ ['안 좋아해요','an jo-a-hae-yo','Je n’aime pas (doux, indirect)'],
+ ['싫어해요','si-reo-hae-yo','Je déteste (plus fort, plus net)'],
+ ['뭐를 좋아해요?','mwo-reul jo-a-hae-yo','Qu’est-ce que vous aimez ? (courant)'],
+ ['무엇을 좋아해요?','mu-eo-seul jo-a-hae-yo','Qu’est-ce que vous aimez ? (plus soutenu)'],
+ ['괜찮아요','gwaen-chan-a-yo','Ça va, pas de souci'],
+ ['안','an','Ne… pas (devant le verbe, avec une espace)'],
+ ['을 / 를','eul / reul','Particule d’objet (받침 O → 을, 받침 X → 를)'],
+ ['씨','ssi','Marque de politesse après un prénom (마리 씨)']
+]);
+add(9,'Mots',[
+ ['음식','eum-sik','Nourriture, plat'],
+ ['매운 음식','mae-un eum-sik','Nourriture épicée'],
+ ['영화','yeong-hwa','Film, cinéma'],
+ ['음악','eu-mak','Musique'],
+ ['운동','un-dong','Sport, exercice'],
+ ['여행','yeo-haeng','Voyage']
+]);
+add(10,'Expressions',[
+ ['재미있어요','jae-mi-i-sseo-yo','C’est amusant, intéressant'],
+ ['피곤해요','pi-gon-hae-yo','Je suis fatigué(e)'],
+ ['아파요','a-pa-yo','J’ai mal, je suis malade'],
+ ['맛있어요','ma-si-sseo-yo','C’est bon, délicieux'],
+ ['이 / 가','i / ga','Particule du sujet (받침 O → 이, 받침 X → 가)'],
+ ['기분이 좋아요','gi-bu-ni jo-a-yo','Je me sens bien, je suis de bonne humeur'],
+ ['오늘','o-neul','Aujourd’hui']
+]);
+add(10,'Mots',[
+ ['머리','meo-ri','Tête'],
+ ['기분','gi-bun','Humeur, état d’esprit']
+]);
+add(11,'Expressions',[
+ ['있어요','i-sseo-yo','Il y a, il existe'],
+ ['없어요','eop-seo-yo','Il n’y a pas'],
+ ['어디에 있어요?','eo-di-e i-sseo-yo','Où est-ce ?'],
+ ['도','do','Aussi (remplace 은/는 et 이/가)']
+]);
+add(11,'Positions',[
+ ['앞','ap','Devant'],
+ ['뒤','dwi','Derrière'],
+ ['옆','yeop','À côté de'],
+ ['위','wi','Sur, au-dessus'],
+ ['아래','a-rae','Sous, en dessous']
+]);
+add(11,'Mots',[
+ ['책상','chaek-sang','Bureau (meuble)'],
+ ['책','chaek','Livre'],
+ ['공책','gong-chaek','Cahier']
+]);
+add(12,'Heures',[
+ ['한 시','han si','1 h'],['두 시','du si','2 h'],['세 시','se si','3 h'],['네 시','ne si','4 h'],
+ ['다섯 시','da-seot si','5 h'],['여섯 시','yeo-seot si','6 h'],['일곱 시','il-gop si','7 h'],['여덟 시','yeo-deol si','8 h'],
+ ['아홉 시','a-hop si','9 h'],['열 시','yeol si','10 h'],['열한 시','yeol-han si','11 h'],['열두 시','yeol-du si','12 h']
+]);
+add(12,'Moments',[
+ ['아침','a-chim','Matin'],
+ ['오전','o-jeon','Avant midi (a.m.)'],
+ ['오후','o-hu','Après-midi (p.m.)'],
+ ['밤','bam','Nuit, soir']
+]);
+add(12,'Verbes',[
+ ['일어나다','i-reo-na-da','Se lever · poli : 일어나요'],
+ ['자다','ja-da','Dormir · poli : 자요'],
+ ['먹다','meok-da','Manger · poli : 먹어요'],
+ ['가다','ga-da','Aller · poli : 가요'],
+ ['공부하다','gong-bu-ha-da','Étudier · poli : 공부해요']
+]);
+add(12,'Expressions',[
+ ['몇 시예요?','myeot si-ye-yo','Quelle heure est-il ?'],
+ ['지금','ji-geum','Maintenant'],
+ ['몇 시에 …?','myeot si-e','À quelle heure … ?'],
+ ['시','si','Heure (compteur, avec un nombre natif)']
+]);
+add(13,'Expressions',[
+ ['하지만','ha-ji-man','Mais'],
+ ['저도 좋아해요','jeo-do jo-a-hae-yo','Moi aussi, j’aime'],
+ ['같이 가요','ga-chi ga-yo','Allons-y ensemble']
+]);
+var byId={};V.forEach(function(c){byId[c.id]=c});
+
+/* ---------- Données : questions de grammaire ---------- */
+var G=[];
+function q(w,text,right,wrongs,why){G.push({w:w,q:text,r:right,x:wrongs,why:why})}
+q(1,'Dans quelle situation peut-on dire seulement 안녕 ?','Avec un ami du même âge',['Avec une personne plus âgée','Dans un magasin','Avec un inconnu'],'안녕 sans 하세요 est familier. Il se réserve aux amis du même âge, jamais à une personne plus âgée ou que vous ne connaissez pas.');
+q(1,'Que désigne 한글 ?','Le système d’écriture',['La langue parlée en Corée','La monnaie coréenne','Un plat coréen'],'한국어 est la langue, 한글 est l’écriture qui sert à la noter.');
+q(1,'Comment dit-on « Parlez lentement, s’il vous plaît » ?','천천히 말해 주세요',['다시 말해 주세요','잘 모르겠어요','질문 있어요'],'다시 말해 주세요 veut dire « répétez ». 천천히 apporte le sens de « lentement ».');
+q(2,'Combien de consonnes et de voyelles de base apprend-on ?','14 consonnes et 6 voyelles',['10 consonnes et 10 voyelles','19 consonnes et 21 voyelles','14 consonnes et 10 voyelles'],'Les 14 consonnes de base et les 6 voyelles de base suffisent pour lire la plupart des syllabes simples.');
+q(2,'Quelle lettre est muette au début d’un bloc ?','ㅇ',['ㅎ','ㄹ','ㅅ'],'Au début, ㅇ ne fait que tenir la place de la consonne (아, 오). En fin de bloc, elle sonne « ng ».');
+q(2,'ㅋ est la version aspirée de quelle consonne ?','ㄱ',['ㄷ','ㅂ','ㅈ'],'Les paires sont ㄱ → ㅋ, ㄷ → ㅌ, ㅂ → ㅍ et ㅈ → ㅊ : on ajoute un souffle d’air.');
+q(2,'Où se trouve le trait court de ㅓ ?','À gauche du trait vertical',['À droite du trait vertical','Au-dessus du trait horizontal','En dessous du trait horizontal'],'ㅏ a le trait court à droite, ㅓ à gauche. ㅗ l’a au-dessus et ㅜ en dessous.');
+q(2,'Quelle voyelle n’existe pas en français ?','ㅡ',['ㅏ','ㅣ','ㅗ'],'ㅡ se prononce lèvres à plat, sans les arrondir comme pour « ou ».');
+q(2,'Où s’écrit la voyelle ㅜ par rapport à la consonne ?','En dessous',['À droite','À gauche','Au-dessus'],'Les voyelles larges ㅗ ㅜ ㅡ vont sous la consonne. Les voyelles hautes ㅏ ㅓ ㅣ vont à droite.');
+q(3,'Quel bloc se lit « go » ?','고',['거','구','가'],'ㄱ + ㅗ = 고. Voyelle large : elle se place sous la consonne.');
+q(3,'Quel est le bon ordre pour écrire un bloc ?','Consonne d’abord, puis voyelle (de gauche à droite, de haut en bas)',['Voyelle d’abord, puis consonne','Toutes les lettres côte à côte sur une ligne','De droite à gauche'],'Les traits vont de gauche à droite et de haut en bas. Les lettres ne s’alignent jamais sur une ligne : elles se rangent en blocs.');
+q(3,'Combien de syllabes compte 아버지 ?','3',['2','4','5'],'Un bloc égale une syllabe : 아 + 버 + 지.');
+q(4,'Comment appelle-t-on la consonne placée en bas d’un bloc ?','받침',['자음','모음','음절'],'La 받침 est la consonne finale. Elle ferme la syllabe.');
+q(4,'Comment se prononce 국 ?','[guk]',['[gu-keu]','[gun]','[gul]'],'Après une 받침 arrêtée, on ne rajoute pas de voyelle. Le son s’arrête.');
+q(4,'옷 s’écrit avec ㅅ. Comment la finale se prononce-t-elle ?','[ot]',['[os]','[on]','[ok]'],'Plusieurs lettres partagent le même son final. ㅅ en fin de bloc donne [t].');
+q(4,'Quelles 받침 sont des finales « arrêtées » ?','ㄱ, ㄷ, ㅂ',['ㄴ, ㄹ, ㅁ','ㅁ, ㅇ, ㅂ','ㄴ, ㅇ, ㄱ'],'ㄱ ㄷ ㅂ bloquent l’air. ㄴ ㄹ ㅁ ㅇ laissent le son continuer.');
+q(4,'Dans 문, quelle est la 종성 (le son final) ?','ㄴ',['ㅁ','ㅜ','ㅇ'],'문 = ㅁ (초성) + ㅜ (중성) + ㄴ (종성).');
+q(5,'Quelle forme est correcte après 마리 (pas de 받침) ?','마리예요',['마리이에요','마리은','마리에서'],'Sans 받침, on utilise 예요. Avec une 받침, on utilise 이에요.');
+q(5,'Quelle forme choisir après 학생 (받침 ㅇ) ?','학생이에요',['학생예요','학생에요','학생는'],'학생 se termine par ㅇ : il y a une 받침, donc 이에요.');
+q(5,'Quelle particule de thème va après 학생 ?','은',['는','에','에서'],'받침 présente : 은. Sinon : 는 (저는, 마리는).');
+q(5,'Que marque 에서 dans 프랑스에서 왔어요 ?','Le lieu d’origine',['La destination','Le thème de la phrase','La nationalité'],'에서 est la particule du lieu d’où l’on vient, avec 오다 (왔어요).');
+q(5,'Comment dit-on « Je suis canadien(ne) » ?','저는 캐나다 사람이에요',['저는 캐나다 사람예요','저는 캐나다에 가요','저는 캐나다 사람은'],'Pays + 사람 donne la nationalité. 사람 a une 받침 (ㅁ), donc 이에요.');
+q(6,'Que marque la particule 에 dans 학교에 가요 ?','La destination',['Le thème','L’origine','La nationalité'],'에 se colle au nom du lieu pour indiquer où l’on va.');
+q(6,'Quelle est la forme polie de 오다 ?','와요',['오아요','오요','가요'],'오 + 아요 fusionnent en 와요.');
+q(6,'Quelle phrase a le bon ordre des mots ?','저는 도서관에 가요',['가요 도서관에','저는 가요 도서관에','도서관에 가요 저는'],'Le coréen place la destination avant le verbe, et le verbe toujours en dernier.');
+q(6,'Que veut dire 어디에 가요 ?','Où allez-vous ?',['Qui va là ?','Combien ça coûte ?','Qu’est-ce que je vous sers ?'],'어디 = où, 에 = destination, 가요 = aller.');
+q(6,'La forme de 에 change-t-elle selon la 받침 ?','Non, elle ne change jamais',['Oui, 이 après une 받침','Oui, elle devient 예 après une voyelle','Seulement après ㄴ'],'Contrairement à 은 / 는 et à 이에요 / 예요, 에 n’a qu’une seule forme.');
+q(7,'Quelle série de nombres sert pour les prix ?','Sino-coréens',['Coréens natifs','Les deux mélangés','Aucune des deux'],'Prix, téléphone, dates, minutes et numéros de chambre utilisent les nombres sino-coréens.');
+q(7,'Comment dit-on 2 h 30 ?','두 시 삼십 분',['이 시 삼십 분','두 시 서른 분','둘 시 삼십 분'],'L’heure se dit en coréen natif (두 시), les minutes en sino-coréen (삼십 분).');
+q(7,'Comment lit-on le chiffre 0 dans un numéro de téléphone ?','공',['일','십','영'],'Dans un numéro, 0 se dit 공. 010 se lit 공일공.');
+q(7,'Que vaut 삼천오백 ?','3 500',['350','3 005','35 000'],'On combine de gauche à droite : 삼천 (3 000) + 오백 (500).');
+q(7,'Comment dit-on « 5 000 wons » ?','오천 원',['다섯 원','오백 원','오만 원'],'Les prix sont en sino-coréen : 오 (5) + 천 (1 000) + 원.');
+q(7,'Quelle forme de 하나 devant un compteur ?','한',['하','하나','한나'],'하나 devient 한, 둘 devient 두, 셋 devient 세 et 넷 devient 네. À partir de 다섯, rien ne change.');
+q(7,'Comment dit-on « trois bouteilles » ?','세 병',['셋 병','삼 병','세 잔'],'셋 devient 세 devant un compteur. Les bouteilles se comptent avec 병.');
+q(7,'Quelle série de nombres sert pour compter des personnes (몇 명) ?','Coréens natifs',['Sino-coréens','Les deux séries au choix','Aucune : on dit le nom seul'],'Ce que l’on compte (personnes, objets) utilise les nombres coréens natifs avec un compteur.');
+q(8,'Avec quoi emploie-t-on 주세요 ?','Un objet que l’on demande',['Une action seule','Un lieu','Un nombre seul'],'주세요 demande un objet. Pour une action, il faut une forme verbale, comme 천천히 말해 주세요.');
+q(8,'Quel compteur pour 비빔밥 ?','그릇',['잔','병','개'],'그릇 compte les bols (riz, soupe). 비빔밥 한 그릇 주세요.');
+q(8,'Comment dit-on « Deux cafés, s’il vous plaît » ?','커피 두 잔 주세요',['커피 둘 잔 주세요','커피 두 병 주세요','커피 이 잔 주세요'],'Les boissons servies dans une tasse se comptent avec 잔, et 둘 devient 두.');
+q(8,'Que signifie 하고 dans 김밥 한 개하고 커피 한 잔 ?','Et',['Mais','Ou','Pour'],'하고 relie deux noms. Il se colle au premier élément, sans espace.');
+q(8,'Comment appelle-t-on le serveur ?','여기요 / 저기요',['감사합니다','뭐 드릴까요?','죄송합니다'],'여기요 et 저기요 servent à attirer l’attention du personnel.');
+q(8,'Peut-on dire seulement « 천천히 주세요 » pour « Parlez lentement, s’il vous plaît » ?','Non, il faut une forme verbale : 천천히 말해 주세요',['Oui, 천천히 주세요 suffit','Oui, avec 하고','Oui, avec 에'],'주세요 seul demande un objet. Pour demander une action, on ajoute un verbe : 말해 주세요.');
+q(8,'Comment dit-on « Trois gimbap, s’il vous plaît » ?','김밥 세 개 주세요',['김밥 셋 개 주세요','김밥 세 잔 주세요','김밥 삼 개 주세요'],'Aliment + nombre natif (셋 devient 세) + compteur 개 + 주세요.');
+q(8,'Quel est l’ordre d’une phrase de commande ?','Aliment + nombre + compteur + 주세요',['Nombre + 주세요 + aliment + compteur','주세요 + aliment + nombre','Compteur + aliment + 주세요'],'Quatre éléments, toujours dans cet ordre.');
+q(8,'Que veut dire 뭐 드릴까요 ?','Qu’est-ce que je vous sers ?',['Où allez-vous ?','Combien ça coûte ?','Êtes-vous étudiant ?'],'C’est la question du personnel au moment de prendre la commande.');
+
+q(9,'Quelle particule d’objet après 커피 ?','를',['을','이','는'],'커피 finit par une voyelle : pas de 받침, donc 를. Après une 받침, on met 을.');
+q(9,'Quelle particule d’objet après 음악 ?','을',['를','가','에'],'음악 finit par ㄱ (une 받침) : 을.');
+q(9,'Où place-t-on 안 dans « Je n’aime pas le café » ?','저는 커피를 안 좋아해요',['저는 안 커피를 좋아해요','저는 커피를 좋아해요 안','안 저는 커피를 좋아해요'],'안 se place juste devant le verbe, avec une espace : 안 좋아해요.');
+q(9,'Quelle expression est la plus douce pour refuser un plat ?','안 좋아해요',['싫어해요','좋아해요','주세요'],'안 좋아해요 est indirect et poli. 싫어해요 est net et fort : correct pour la nourriture, mais brusque avec les gens.');
+q(9,'Dans « 저는 영화하고 음악을 좋아해요 », où va la particule 을 ?','Seulement après le dernier élément',['Après chaque nom','Après 영화 seulement','Nulle part'],'하고 relie les deux noms. 을 / 를 ne se colle qu’au dernier élément de la liste.');
+q(9,'Quelle question est la forme plus soutenue de « Qu’est-ce que vous aimez ? »','무엇을 좋아해요?',['뭐를 좋아해요?','커피를 좋아해요?','어디에 가요?'],'무엇을 est la forme complète. 뭐를 est la forme du quotidien.');
+q(9,'Vous parlez de Marie. Que change-t-on dans « 저는 음악을 좋아해요 » ?','Le thème : 저는 devient 마리는',['Le verbe','La particule 을 devient 에','Rien ne change'],'Le reste de la phrase reste identique : 마리는 음악을 좋아해요.');
+q(9,'Peut-on dire 씨 après son propre prénom ?','Non, 씨 s’emploie pour s’adresser à quelqu’un d’autre',['Oui, pour être poli','Oui, à l’écrit seulement','Seulement avec une personne plus âgée'],'마리 씨 est une adresse polie pour l’autre personne. On ne l’emploie jamais avec son propre nom.');
+q(10,'Quelle particule de sujet après 음식 ?','이',['가','을','를'],'음식 finit par ㄱ (une 받침) : 이, comme dans 음식이 맛있어요. Sans 받침, on aurait 가.');
+q(10,'Que veut dire 맛있어요 ?','C’est bon, délicieux',['Je suis fatigué(e)','J’ai mal','C’est amusant'],'맛있어요 parle du goût. 피곤해요 = fatigué(e), 아파요 = avoir mal, 재미있어요 = amusant.');
+q(11,'Que veut dire 없어요 ?','Il n’y a pas',['Il y a','Il va','Il est derrière'],'있어요 = il y a, 없어요 = il n’y a pas.');
+q(11,'Quelle particule suit le lieu avec 있어요 / 없어요 ?','에',['을','도','가'],'학교에 있어요 : 에 marque où se trouve quelque chose, pas où l’on va.');
+q(11,'Que signifie 식당 옆 ?','À côté de la cafétéria',['Devant la cafétéria','Derrière la cafétéria','Sur la cafétéria'],'옆 = à côté de. 앞 = devant, 뒤 = derrière, 위 = sur, 아래 = sous.');
+q(11,'Pourquoi « 옆에 있어요 » seul est-il incomplet ?','On ne dit pas à côté de quoi',['Il manque 은 / 는','Il manque un nombre','옆 n’existe pas'],'Un nom de position ne s’emploie jamais seul. On nomme d’abord le lieu de référence : 식당 옆에 있어요.');
+q(11,'Quelle phrase veut dire « La banque est devant l’école » ?','은행은 학교 앞에 있어요',['은행은 앞 학교에 있어요','학교는 은행 앞에 있어요','은행은 학교 뒤에 있어요'],'Lieu + 은/는 + lieu de référence + nom de position + 에 + 있어요.');
+q(11,'Quelle particule après 은행 dans « 은행 어디에 있어요 ? »','이',['가','을','도'],'은행 finit par ㅇ (une 받침) : 은행이. Après 카페 (pas de 받침), on aurait 카페가.');
+q(11,'Comment dit-on « La banque aussi » ?','은행도',['은행은도','은행이도','은행도는'],'도 remplace 은/는 et 이/가. Il ne s’empile pas dessus.');
+q(11,'Comment aborder un inconnu pour demander son chemin ?','저기요 …',['감사합니다 …','네 …','아니요 …'],'On ouvre avec 저기요, puis on pose la question.');
+q(11,'Que veut dire 책상 위에 책이 있어요 ?','Il y a un livre sur le bureau',['Le bureau est sous le livre','Il n’y a pas de livre','Le livre est derrière le bureau'],'책상 = bureau, 위 = sur, 책 = livre, 있어요 = il y a.');
+q(12,'Comment dit-on « 3 h » ?','세 시',['셋 시','삼 시','세 분'],'Les heures utilisent les nombres natifs, et 셋 devient 세 devant 시.');
+q(12,'Quelle série de nombres pour l’heure (시) ?','Coréens natifs',['Sino-coréens','Les deux au choix','Aucune'],'Heures : natifs (한 시 … 열두 시). Minutes : sino-coréens.');
+q(12,'Quelle forme de 하나 devant 시 ?','한',['하','하나','한나'],'한 시 = 1 h, jamais 하나 시. De même 둘 → 두, 셋 → 세, 넷 → 네.');
+q(12,'Quelle question demande à quelle heure on fait quelque chose ?','몇 시에 자요?',['몇 시예요?','지금 몇 시예요?','어디에 가요?'],'몇 시에 + verbe demande quand une action a lieu. 몇 시예요? demande l’heure qu’il est.');
+q(12,'Laquelle est correcte pour dire l’heure qu’il est ?','세 시예요',['세 시에예요','세 시에 있어요','세 시를 가요'],'On n’utilise pas 에 quand on dit simplement l’heure.');
+q(12,'Que veut dire « 여덟 시에 학교에 가요 » ?','Je vais à l’école à 8 h',['Il est 8 h à l’école','Je vais à l’école à 7 h','Je dors à 8 h'],'여덟 시에 = à 8 h, 학교에 가요 = je vais à l’école.');
+q(12,'Quelle est la forme polie de 공부하다 ?','공부해요',['공부하요','공부아요','공부요'],'Les verbes en -하다 prennent -해요 : 공부해요, 운동해요.');
+q(12,'Où place-t-on 아침, 오후, 밤 ?','Devant l’heure',['Après le verbe','Après 에','Seuls, sans l’heure'],'아침 일곱 시, 오후 두 시, 밤 열한 시.');
+q(12,'Pourquoi « 일곱 시에 일어나요 » a-t-il besoin de 에 ?','에 relie l’heure à l’action',['에 marque l’objet','에 marque le sujet','Il est facultatif'],'Sans 에, la phrase sonne inachevée à l’oreille d’un Coréen.');
+q(13,'Quelle particule marque l’objet de l’action ?','을 / 를',['은 / 는','이 / 가','도'],'을 / 를 = objet (김치를 좋아해요). 은 / 는 = thème, 이 / 가 = sujet.');
+q(13,'Quelles particules n’ont qu’une seule forme ?','에 et 도',['은/는 et 이/가','을/를 et 은/는','Aucune'],'에 et 도 ne changent jamais. Les trois autres suivent la règle de la 받침.');
+q(13,'Quels sont les deux emplois de 에 ?','Destination, et lieu ou heure',['Objet et sujet','Thème et comparaison','Quantité et prix'],'Destination avec 가요 / 와요. Lieu avec 있어요 / 없어요, ou heure avec un mot de temps.');
+q(13,'Dans « 커피는 좋아해요. 하지만 차는 안 좋아해요 », que marque 는 ?','Une comparaison',['L’objet','La destination','Le lieu'],'은/는 peut opposer deux éléments : le café oui, mais le thé non. 하지만 = mais.');
+q(13,'Que veut dire 같이 가요 ?','Allons-y ensemble',['Je vais seul(e)','Où allez-vous ?','Merci beaucoup'],'같이 = ensemble. C’est la phrase qui clôt le dialogue du module 13.');
+q(13,'Quelle forme pour « Je suis étudiant(e) » ?','저는 학생이에요',['저는 학생예요','저는 학생이요','저는 학생에요'],'학생 a une 받침 : 이에요. Sans 받침, on utilise 예요.');
+
+/* ---------- Constructeurs de leçons ---------- */
+var T={
+ p:function(x){return '<p>'+x+'</p>'},
+ ul:function(a){return '<ul class="bul">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'},
+ ex:function(r){return '<div class="ex">'+r.map(function(x){return '<div class="exr"><span class="k">'+x[0]+'</span><span class="ro">'+(x[1]||'')+'</span><span class="fr">'+x[2]+'</span></div>'}).join('')+'</div>'},
+ tiles:function(r,c){return '<div class="tiles'+(c?' '+c:'')+'">'+r.map(function(x){return '<div class="tile"><b>'+x[0]+'</b><i>'+x[1]+'</i>'+(x[2]?'<em>'+x[2]+'</em>':'')+'</div>'}).join('')+'</div>'},
+ note:function(t,x){var l={remember:'À retenir',warn:'Attention',example:'Exemple',done:'Bravo'}[t];return '<div class="note '+t+'"><span class="tag">'+l+'</span><p>'+x+'</p></div>'},
+ two:function(a,b){return '<div class="two">'+a+b+'</div>'},
+ box:function(h,sub,body){return '<div class="box"><h4>'+h+'</h4>'+(sub?'<small>'+sub+'</small>':'')+body+'</div>'},
+ dlg:function(r){return '<div class="dlg">'+r.map(function(x,i){var b=x[0]==='B';return '<div class="dl"><span class="sp'+(b?' b':'')+'">'+x[0]+'</span><div><div class="k">'+x[1]+'</div><div class="ro">'+x[2]+'</div><div class="fr">'+x[3]+'</div></div></div>'}).join('')+'</div>'},
+ go:function(r){return '<div class="golist">'+r.map(function(x){return '<div class="go"><span>'+x[1]+'</span><button class="btn" data-module="'+x[0]+'">Leçon M'+x[0]+'</button></div>'}).join('')+'</div>'}
+};
+
+var F={};
+F[1]={intro:'Bienvenue ! Ce premier module pose les bases : la différence entre la langue et son écriture, les salutations, et les expressions qui dépannent dès les premières conversations.',
+ secs:[
+  ['Le parcours en bref',T.ul(['<b>Modules 2 à 4</b> : lire et écrire le Hangeul (consonnes, voyelles, blocs, 받침).','<b>Modules 5 à 7</b> : parler de soi, les lieux du quotidien, les nombres et les prix.','<b>Modules 8 à 10</b> : la vie de tous les jours (commander, goûts, sentiments et états).','<b>Modules 11 à 13</b> : se repérer, dire l’heure et ses routines, puis tout relier en conversation.'])+T.note('remember','Chaque module se travaille en trois temps : lisez la leçon, passez les cartes de vocabulaire, puis faites le quiz. Cochez la liste « Je sais… » au fur et à mesure : votre progression est gardée dans ce navigateur.')],
+  ['한국어 et 한글',T.two(T.box('한국어','han-gu-geo','<p>La <b>langue</b>. On l’utilise pour saluer, poser des questions, communiquer au restaurant, dans les magasins, partout au quotidien.</p>'),T.box('한글','han-geul','<p>Le <b>système d’écriture</b>. Les consonnes et les voyelles se combinent en blocs syllabiques.</p>'))+T.note('example','Comme le français est une langue écrite avec l’alphabet latin, le coréen (한국어) s’écrit avec le 한글.')],
+  ['Salutations',T.ex([['안녕하세요.','an-nyeong-ha-se-yo','Bonjour (poli, à toute heure)'],['감사합니다.','gam-sa-ham-ni-da','Merci (quand on vous aide)'],['죄송합니다.','joe-song-ham-ni-da','Désolé(e) (retard, maladresse, petit accident)']])+T.note('warn','안녕 sans 하세요 est familier. Réservez-le aux amis du même âge, jamais à une personne plus âgée ou que vous ne connaissez pas.')],
+  ['네 et 아니요',T.two(T.box('네','ne','<p>Oui. Sert aussi à dire « je vous écoute » ou « j’ai compris ».</p>'),T.box('아니요','a-ni-yo','<p>Non. Sert aussi à refuser poliment une offre.</p>'))+T.ex([['학생이에요?','hak-saeng-i-e-yo','Êtes-vous étudiant(e) ?'],['네.','ne','Oui.']])],
+  ['Expressions qui dépannent',T.ex([['다시 말해 주세요.','da-si mal-hae ju-se-yo','Répétez, s’il vous plaît.'],['잘 모르겠어요.','jal mo-reu-ge-sseo-yo','Je ne comprends pas.'],['질문 있어요.','jil-mun i-sseo-yo','J’ai une question.'],['천천히 말해 주세요.','cheon-cheon-hi mal-hae ju-se-yo','Parlez lentement, s’il vous plaît.']])+T.note('remember','Inutile de viser la prononciation parfaite dès le début. Écoutez, pensez au sens et répétez chaque phrase plusieurs fois à voix haute.')],
+  ['Premier dialogue',T.dlg([['A','안녕하세요.','an-nyeong-ha-se-yo','Bonjour.'],['B','안녕하세요.','an-nyeong-ha-se-yo','Bonjour.'],['A','잘 모르겠어요. 다시 말해 주세요.','jal mo-reu-ge-sseo-yo. da-si mal-hae ju-se-yo','Je ne comprends pas. Répétez, s’il vous plaît.'],['B','네.','ne','Bien sûr.'],['A','감사합니다.','gam-sa-ham-ni-da','Merci.']])]
+ ],
+ check:['Je sais saluer avec 안녕하세요.','Je sais répondre 네 / 아니요.','Je sais dire 감사합니다 et 죄송합니다.','Je sais expliquer 한국어 et 한글.','Je sais demander de l’aide en coréen.']};
+
+F[2]={intro:'On commence à lire le coréen, sans le traduire : seulement le lire. Reconnaître les lettres vient avant la vitesse.',
+ secs:[
+  ['Quatre mots à connaître',T.ex([['한글','han-geul','Le système d’écriture du coréen'],['자모','ja-mo','Les lettres (consonnes + voyelles)'],['자음','ja-eum','Consonne : un son produit en bloquant ou en rétrécissant l’air'],['모음','mo-eum','Voyelle : un son avec un passage d’air ouvert']])+T.note('remember','Une consonne seule n’est pas une syllabe. Elle a besoin d’une voyelle. C’est pourquoi le Hangeul s’écrit en blocs carrés et non en ligne droite. ㄱ + ㅏ = 가.')],
+  ['Un alphabet conçu, pas hérité',T.p('Le Hangeul a été créé en 1443 pour noter les sons du coréen. Les formes ne sont pas aléatoires.')+T.tiles([['ㄱ','racine de la langue'],['ㄴ','pointe de la langue'],['ㅁ','lèvres fermées'],['ㅅ','les dents'],['ㅇ','la gorge ouverte']])+T.p('Les voyelles sont faites de trois traits : <b>·</b> le ciel, <b>ㅡ</b> la terre, <b>ㅣ</b> l’homme. En les combinant, on obtient toutes les voyelles : ㅏ ㅓ ㅗ ㅜ.')],
+  ['Les 14 consonnes de base',T.tiles([['ㄱ','g / k'],['ㄴ','n'],['ㄷ','d / t'],['ㄹ','r / l'],['ㅁ','m'],['ㅂ','b / p'],['ㅅ','s'],['ㅇ','ng / muet'],['ㅈ','j'],['ㅊ','ch'],['ㅋ','k'],['ㅌ','t'],['ㅍ','p'],['ㅎ','h']],'amber')+T.note('warn','Les consonnes coréennes ne sont pas celles du français. ㄱ sonne entre « g » et « k » : plus proche de « k » au début, de « g » entre deux voyelles. Écoutez bien la prononciation et imitez-la à voix haute.')],
+  ['Les sons qui vont par paires',T.p('Ajoutez un souffle d’air à la consonne simple pour obtenir la version <b>aspirée</b> :')+T.tiles([['ㄱ → ㅋ','g/k → k'],['ㄷ → ㅌ','d/t → t'],['ㅂ → ㅍ','b/p → p'],['ㅈ → ㅊ','j → ch']])+T.p('Trois lettres demandent plus d’attention : <b>ㅇ</b> est muette en début de bloc (elle ne fait que tenir la place) et sonne « ng » en fin de bloc. <b>ㄹ</b> est entre « r » et « l » : la langue tape légèrement la crête derrière les dents. <b>ㅅ</b> sonne « s », mais devant ㅣ on entend « sh » : 시 = « shi ».')],
+  ['Les 6 voyelles de base',T.tiles([['ㅏ','a','comme « a » dans « papa »'],['ㅓ','eo','« o » ouvert'],['ㅗ','o','« o » fermé'],['ㅜ','u','« ou »'],['ㅡ','eu','sans équivalent'],['ㅣ','i','comme « i » dans « ici »']],'amber')+T.p('Une voyelle seule s’écrit avec ㅇ : <b>ㅇ + ㅏ = 아</b>, ㅇ + ㅓ = 어, ㅇ + ㅗ = 오, ㅇ + ㅜ = 우, ㅇ + ㅡ = 으, ㅇ + ㅣ = 이.')+T.note('warn','ㅡ n’existe pas en français. Pour « ou », les lèvres s’arrondissent. Pour ㅡ, elles restent à plat. Entraînez-vous avec 으 et 우 côte à côte jusqu’à entendre la différence.')],
+  ['Distinguer ㅏ / ㅓ et ㅗ / ㅜ',T.p('Une seule règle suffit : repérer où est le <b>trait court</b>.')+T.two(T.box('ㅏ et ㅓ','',T.ul(['<b>ㅏ [a]</b> : trait court à droite du trait vertical.','<b>ㅓ [eo]</b> : trait court à gauche du trait vertical.'])),T.box('ㅗ et ㅜ','',T.ul(['<b>ㅗ [o]</b> : trait court au-dessus du trait horizontal.','<b>ㅜ [u]</b> : trait court en dessous du trait horizontal.'])))+T.p('Entraînez-vous dans les deux sens : regardez la lettre et dites le son, puis fermez les yeux, écoutez et choisissez la lettre. Répétez les paires 아 – 어 / 오 – 우 chaque jour.')],
+  ['Où va la voyelle ?',T.two(T.box('Voyelles hautes ㅏ ㅓ ㅣ','→ à droite de la consonne',T.p('ㄴ + ㅏ = 나 · ㅁ + ㅓ = 머 · ㅅ + ㅣ = 시')),T.box('Voyelles larges ㅗ ㅜ ㅡ','→ sous la consonne',T.p('ㄱ + ㅗ = 고 · ㅁ + ㅜ = 무 · ㄷ + ㅡ = 드')))+T.p('Le bloc reste un seul carré : la consonne prend la moitié gauche (ou haute), la voyelle l’autre moitié.')],
+  ['Premier tableau de lecture',T.p('Lisez chaque ligne à voix haute : consonne + voyelle, une syllabe à la fois.')+'<div class="scroll"><table><thead><tr><th></th><th>ㅏ a</th><th>ㅓ eo</th><th>ㅗ o</th><th>ㅜ u</th><th>ㅡ eu</th><th>ㅣ i</th></tr></thead><tbody>'+[['ㄱ g',['가 ga','거 geo','고 go','구 gu','그 geu','기 gi']],['ㄴ n',['나 na','너 neo','노 no','누 nu','느 neu','니 ni']],['ㄷ d',['다 da','더 deo','도 do','두 du','드 deu','디 di']],['ㅁ m',['마 ma','머 meo','모 mo','무 mu','므 meu','미 mi']],['ㅅ s',['사 sa','서 seo','소 so','수 su','스 seu','시 si']],['ㅇ —',['아 a','어 eo','오 o','우 u','으 eu','이 i']]].map(function(r){return '<tr><th>'+r[0].split(' ')[0]+'</th>'+r[1].map(function(c){var p=c.split(' ');return '<td><b>'+p[0]+'</b>'+p[1]+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>'],
+  ['Comment s’entraîner',T.ul(['<b>1. Découper</b> : trouver la consonne et la voyelle dans le bloc.','<b>2. Vérifier la position</b> : la voyelle est-elle à droite ou en dessous ?','<b>3. Assembler</b> : dire consonne et voyelle en un seul son.','<b>4. Écouter et comparer</b> avec l’audio, puis répéter à voix haute.'])+T.note('example','무 = ㅁ + ㅜ. ㅜ est une voyelle large, donc elle se place sous ㅁ. On joint : « mu ».')]
+ ],
+ check:['Je sais nommer 자음 et 모음.','Je reconnais les 14 consonnes.','Je reconnais les 6 voyelles.','Je distingue ㅏ / ㅓ et ㅗ / ㅜ.','Je sais où va une voyelle dans un bloc.','Je lis 가, 나, 모, 우 à voix haute.']};
+
+F[3]={intro:'Les lettres du module précédent deviennent des blocs. On apprend aussi à écrire à la main, dans le bon ordre, et on lit ses premiers vrais mots.',
+ secs:[
+  ['Un bloc = une syllabe',T.p('Le coréen ne s’écrit pas lettre après lettre sur une ligne. Les lettres se rangent dans des blocs carrés. Le schéma de base est <b>CV</b> : une consonne + une voyelle.')+T.tiles([['가','ga'],['나','na'],['다','da'],['마','ma'],['고','go'],['노','no'],['도','do'],['모','mo']],'amber')+T.note('warn','N’écrivez jamais les lettres côte à côte : ㄱㅗ n’est pas un mot, 고 en est un. Le bloc carré est ce qui rend le coréen lisible.')],
+  ['Où se place la voyelle',T.two(T.box('Voyelles hautes ㅏ ㅓ ㅣ','la voyelle va à DROITE',T.p('ㄱ + ㅏ → 가 (ga)<br>ㄴ + ㅓ → 너 (neo)<br>ㄷ + ㅣ → 디 (di)')),T.box('Voyelles larges ㅗ ㅜ ㅡ','la voyelle va EN DESSOUS',T.p('ㄱ + ㅗ → 고 (go)<br>ㄴ + ㅜ → 누 (nu)<br>ㄷ + ㅡ → 드 (deu)')))],
+  ['Ordre des traits',T.p('Deux règles couvrent presque toutes les lettres : <b>de gauche à droite, de haut en bas</b>.')+T.two(T.box('Écrire 가','',T.ul(['ㄱ d’abord : trait horizontal, puis trait vers le bas.','Puis ㅏ, dans la moitié droite du carré.','Long trait vertical de haut en bas.','Petit trait à droite.'])),T.box('Écrire 고','',T.ul(['ㄱ d’abord : la consonne vient toujours en premier, en haut.','Puis ㅗ, dans la moitié basse.','Petit trait vertical.','Long trait horizontal en bas.'])))+T.note('remember','Écrire à la main n’est pas démodé. Copier chaque bloc plusieurs fois est le moyen le plus rapide d’arrêter de confondre des lettres proches comme ㅏ et ㅣ.')],
+  ['Série d’écriture',T.p('Copiez chaque bloc trois fois en disant le son à voix haute. Lisez aussi les colonnes, pas seulement les lignes : c’est la voyelle qui fait la différence.')+T.tiles([['가','ga'],['거','geo'],['고','go'],['구','gu'],['그','geu'],['기','gi'],['나','na'],['너','neo'],['노','no'],['누','nu'],['느','neu'],['니','ni'],['다','da'],['더','deo'],['도','do'],['두','du'],['드','deu'],['디','di'],['마','ma'],['머','meo'],['모','mo'],['무','mu'],['므','meu'],['미','mi'],['사','sa'],['서','seo'],['소','so'],['수','su'],['스','seu'],['시','si']])],
+  ['Vos premiers mots coréens',T.tiles([['우유','u-yu','lait'],['아이','a-i','enfant'],['오이','o-i','concombre'],['나무','na-mu','arbre'],['고기','go-gi','viande'],['바다','ba-da','mer'],['구두','gu-du','chaussures'],['도시','do-si','ville'],['어머니','eo-meo-ni','mère'],['아버지','a-beo-ji','père']],'amber')+T.note('example','우유 = 우 (ㅇ + ㅜ) + 유 (ㅇ + ㅠ). Lisez bloc par bloc, puis liez-les. Ne vous arrêtez pas entre les blocs : 우유 est un seul mot de deux syllabes.')],
+  ['Écouter et écrire (dictée)',T.ul(['<b>1. Écouter</b> le mot entier sans écrire. Compter les syllabes.','<b>2. Trouver la voyelle</b> : elle décide de la forme du bloc.','<b>3. Ajouter la consonne</b> à gauche ou au-dessus, selon la voyelle.','<b>4. Relire</b> ce que vous avez écrit. Si cela sonne autrement que l’audio, revérifiez d’abord la voyelle.'])+T.p('Paires faciles à confondre, à dire à voix haute l’une après l’autre :')+T.tiles([['우유 / 오이',''],['나무 / 너무',''],['고기 / 거기',''],['도시 / 두시','']])],
+  ['À suivre : une troisième lettre',T.p('Jusqu’ici chaque bloc avait deux parties. Beaucoup de mots coréens ont une troisième lettre en bas : la <b>받침</b> (bat-chim). Elle ferme la syllabe. La module 4 lui est consacrée.')+T.ex([['가 → 각','ga → gak','Le bloc CV devient CVC : il gagne un plancher.'],['무 → 문','mu → mun','La voyelle reste, seule la fin change.'],['바 → 밥','ba → bap','밥 veut dire riz cuit, ou repas.']])]
+ ],
+ check:['Je construis un bloc avec une voyelle haute.','Je construis un bloc avec une voyelle large.','J’écris les lettres dans le bon ordre.','Je lis 우유, 나무, 바다 à voix haute.','J’écris un mot que je viens d’entendre.']};
+
+F[4]={intro:'La dernière pièce du système Hangeul : la consonne qui ferme la syllabe. C’est ici que beaucoup de débutants perdent en clarté.',
+ secs:[
+  ['Qu’est-ce qu’une 받침 ?',T.tiles([['초성','premier son','la consonne qui commence le bloc'],['중성','son du milieu','la voyelle, présente dans tous les blocs'],['종성','son final','la 받침, facultative']],'amber')+T.p('Exemple : <b>ㄱ + ㅜ + ㄱ = 국</b>. On lit dans l’ordre premier, milieu, final. La 받침 s’écrit toujours sous le reste du bloc.')+T.note('remember','La 받침 est ce que les débutants perdent le plus souvent. Dites 밥 et non « ba-beu ». Le son s’arrête, la bouche se ferme et tient.')],
+  ['CV et CVC',T.two(T.box('CV · sans 받침','consonne + voyelle',T.p('가 ga · 무 mu · 사 sa<br>Le bloc finit sur la voyelle : le son peut être tenu.')),T.box('CVC · avec 받침','consonne + voyelle + consonne',T.p('각 gak · 문 mun · 산 san<br>Le bloc finit sur une consonne : le son est fermé.')))+T.ex([['사 → 산','sa → san','사 n’a pas de sens seul. 산 = montagne.'],['바 → 밥','ba → bap','밥 = riz cuit, repas.'],['무 → 문','mu → mun','문 = porte.']])],
+  ['Les sept 받침 de base',T.tiles([['ㄱ','[k]','국'],['ㄴ','[n]','문'],['ㄷ','[t]','옷'],['ㄹ','[l]','달'],['ㅁ','[m]','밤'],['ㅂ','[p]','밥'],['ㅇ','[ng]','강']],'amber')+T.note('warn','Les crochets montrent le son, pas la lettre. 옷 s’écrit avec ㅅ mais se prononce [ot]. Plusieurs lettres partagent un même son final. Pour l’instant, retenez les sept ci-dessus. L’orthographe complète viendra plus tard.')],
+  ['Deux familles de finales',T.two(T.box('Arrêtées · ㄱ ㄷ ㅂ','bloquer l’air et tenir',T.ul(['<b>국 [guk]</b> : le fond de la langue se ferme.','<b>옷 [ot]</b> : la langue touche la crête derrière les dents.','<b>밥 [bap]</b> : les lèvres se ferment.','Aucun souffle de plus : le mot s’arrête.'])),T.box('Continues · ㄴ ㄹ ㅁ ㅇ','le son continue',T.ul(['<b>문 [mun]</b> : pointe de la langue, par le nez.','<b>달 [dal]</b> : pointe de la langue qui reste en place.','<b>밤 [bam]</b> : lèvres closes, par le nez.','<b>강 [gang]</b> : fond de la langue, par le nez.','On peut tenir ces finales une seconde.'])))+T.note('warn','N’ajoutez pas de voyelle après la 받침. 국 se dit [guk], pas « gu-keu ». Cette seule habitude rend le coréen difficile à comprendre pour un natif.')],
+  ['Lire un mot avec 받침',T.p('Découpez chaque bloc en trois positions, puis dites le tout en une seule syllabe.')+'<div class="scroll"><table><thead><tr><th></th><th>초성</th><th>중성</th><th>받침</th><th>Mot</th><th>Son</th><th>Sens</th></tr></thead><tbody>'+[['국','ㄱ','ㅜ','ㄱ','[guk]','soupe'],['문','ㅁ','ㅜ','ㄴ','[mun]','porte'],['밥','ㅂ','ㅏ','ㅂ','[bap]','riz, repas'],['집','ㅈ','ㅣ','ㅂ','[jip]','maison'],['산','ㅅ','ㅏ','ㄴ','[san]','montagne']].map(function(r){return '<tr><th>'+r[0]+'</th><td><b>'+r[1]+'</b></td><td><b>'+r[2]+'</b></td><td><b>'+r[3]+'</b></td><td><b>'+r[0]+'</b></td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>'}).join('')+'</tbody></table></div>'+T.p('국 et 문 partagent la voyelle ㅜ mais ont des finales différentes. 밥 et 집 partagent la 받침 ㅂ mais commencent autrement.')],
+  ['Entendre la différence',T.p('Paires minimales : un seul son change.')+T.ex([['국 / 문','guk / mun','[k] s’arrête, [n] continue'],['밥 / 밤','bap / bam','[p] s’arrête, [m] continue'],['산 / 강','san / gang','[n] contre [ng]'],['사 / 산','sa / san','sans 받침, puis avec 받침']])+T.ul(['<b>Écouter seulement</b>, yeux fermés : de quel mot s’agit-il ?','<b>Vérifier la fin</b> : le son s’est-il arrêté ou continue-t-il ?','<b>Dire les deux</b> et répéter la paire jusqu’à ce qu’elles sonnent différemment.'])+T.note('example','밥 – 밤 – 방. Trois mots, trois fermetures : lèvres arrêtées, lèvres qui bourdonnent, langue qui bourdonne. Même voyelle à chaque fois.')],
+  ['À pratiquer',T.ul(['<b>Lire et contrôler</b> : A lit cinq mots avec 받침 (국, 문, 밥, 집, 산). B écoute et écrit le son final entre crochets : [k], [n], [p]...','<b>Paires minimales</b> : A choisit un mot d’une paire (밥 / 밤, 국 / 문) et le dit. B entend et montre le mot. On échange après chaque tour.','<b>Construire le bloc</b> : A dit trois lettres (ㅈ, ㅣ, ㅂ). B écrit le bloc et le relit : 집 [jip].'])+T.note('remember','Corrigez-vous avec bienveillance. Si vous ajoutez une voyelle après la 받침, répétez simplement le mot lentement pour entendre la différence.')],
+  ['Routine d’entraînement',T.ul(['<b>1. Découper le bloc</b> : 초성, 중성, 받침.','<b>2. Le dire sans la 받침</b> : 가…, puis ajouter la fin : 각.','<b>3. Fermer le son</b> : s’arrêter ou bourdonner, sans voyelle de plus.','<b>4. Comparer à voix haute</b> : 국 – 문, 밥 – 밤, 사 – 산.'])]
+ ],
+ check:['Je sais expliquer ce qu’est une 받침.','Je connais les sept sons finaux.','Je termine ㄱ, ㄷ, ㅂ sans voyelle en plus.','Je tiens ㄴ, ㄹ, ㅁ, ㅇ.','Je lis 국, 문, 밥, 집, 산.','Je distingue 밥 / 밤 à l’oreille.']};
+
+F[5]={intro:'Trois phrases suffisent pour se présenter poliment en coréen. Tout ce qu’il faut vient des lettres et de la règle de la 받침 vues aux modules 2 à 4.',
+ secs:[
+  ['Les trois phrases',T.ex([['저는 민수예요.','jeo-neun min-su-ye-yo','Je suis Minsu. → ton nom'],['저는 베트남에서 왔어요.','jeo-neun be-teu-na-me-seo wa-sseo-yo','Je viens du Vietnam. → ton pays'],['저는 학생이에요.','jeo-neun hak-saeng-i-e-yo','Je suis étudiant(e). → qui tu es']])+T.note('example','Commencez par un salut : 안녕하세요. 저는 민수예요. 저는 베트남에서 왔어요. 저는 학생이에요.')],
+  ['이에요 ou 예요 ?',T.p('« Je suis / tu es / c’est » poli pour les noms. Le choix dépend de la <b>받침</b> du dernier bloc du nom.')+T.two(T.box('받침 O → 이에요','le nom finit par une consonne',T.p('학생 → 학생이에요<br>선생님 → 선생님이에요<br>일본 사람 → 일본 사람이에요')),T.box('받침 X → 예요','le nom finit par une voyelle',T.p('민수 → 민수예요<br>마리 → 마리예요<br>의사 → 의사예요')))+T.p('<b>Testez-vous :</b> 안나 → 나 n’a pas de 받침 → <b>안나예요</b>. 교환학생 → 생 a une 받침 ㅇ → <b>교환학생이에요</b>. 미국 사람 → 람 a une 받침 ㅁ → <b>미국 사람이에요</b>.')],
+  ['은 / 는 : marquer le thème',T.p('은 / 는 dit à l’auditeur de quoi parle la phrase. Elle se place juste après le nom. <b>저</b> est le « je » humble, utilisé pour être poli.')+T.tiles([['저 + 는','저는'],['학생 + 은','학생은'],['선생님 + 은','선생님은'],['마리 + 는','마리는']],'amber')+T.p('Même règle de 받침 que pour 이에요 / 예요 : <b>받침 O → 은</b>, <b>받침 X → 는</b>.')+T.note('warn','Les particules se collent au mot. Écrivez 저는, jamais 저 는.')],
+  ['Demander et répondre',T.ex([['이름이 뭐예요?','i-reu-mi mwo-ye-yo','Comment vous appelez-vous ?'],['저는 마리예요.','jeo-neun ma-ri-ye-yo','Je m’appelle Marie.'],['어느 나라에서 왔어요?','eo-neu na-ra-e-seo wa-sseo-yo','Vous venez de quel pays ?'],['저는 프랑스에서 왔어요.','jeo-neun peu-rang-seu-e-seo wa-sseo-yo','Je viens de France.']])+T.note('example','에서 marque le lieu d’où l’on vient. C’est la particule de lieu de 오다 (venir). Les noms de pays prennent toujours 에서, avec ou sans 받침.')],
+  ['Pays et nationalités',T.p('Ajoutez <b>사람</b> (sa-ram, personne) au nom du pays pour dire la nationalité.')+T.tiles([['베트남','be-teu-nam','Vietnam'],['중국','jung-guk','Chine'],['일본','il-bon','Japon'],['미국','mi-guk','États-Unis'],['캐나다','kae-na-da','Canada'],['프랑스','peu-rang-seu','France'],['독일','do-gil','Allemagne'],['몽골','mong-gol','Mongolie'],['태국','tae-guk','Thaïlande'],['한국','han-guk','Corée']],'amber')+T.ex([['저는 중국 사람이에요.','jeo-neun jung-guk sa-ra-mi-e-yo','Je suis chinois(e). (람 a une 받침 → 이에요)'],['저는 캐나다에서 왔어요.','jeo-neun kae-na-da-e-seo wa-sseo-yo','Je viens du Canada.']])],
+  ['Votre statut',T.tiles([['학생','hak-saeng','étudiant(e)'],['교환학생','gyo-hwan-hak-saeng','étudiant(e) en échange'],['대학생','dae-hak-saeng','étudiant(e) à l’université'],['선생님','seon-saeng-nim','professeur']],'amber')+T.p('Tous sont des noms, donc ils prennent 이에요 / 예요. Pour poser la question, on garde la même phrase et on <b>monte la voix à la fin</b>.')+T.ex([['학생이에요?','hak-saeng-i-e-yo','Êtes-vous étudiant(e) ?'],['네, 학생이에요.','ne, hak-saeng-i-e-yo','Oui, je suis étudiant(e).'],['아니요, 선생님이에요.','a-ni-yo, seon-saeng-nim-i-e-yo','Non, je suis professeur.']])],
+  ['Mettre tout ensemble',T.dlg([['A','안녕하세요. 이름이 뭐예요?','an-nyeong-ha-se-yo. i-reu-mi mwo-ye-yo','Bonjour. Comment vous appelez-vous ?'],['B','저는 마리예요.','jeo-neun ma-ri-ye-yo','Je suis Marie.'],['A','어느 나라에서 왔어요?','eo-neu na-ra-e-seo wa-sseo-yo','Vous venez de quel pays ?'],['B','프랑스에서 왔어요.','peu-rang-seu-e-seo wa-sseo-yo','Je viens de France.'],['A','학생이에요?','hak-saeng-i-e-yo','Êtes-vous étudiant(e) ?'],['B','네, 교환학생이에요.','ne, gyo-hwan-hak-saeng-i-e-yo','Oui, je suis étudiant(e) en échange.']])+T.p('<b>À vous :</b> 안녕하세요. 저는 ____이에요 / 예요. ____에서 왔어요. 저는 ____이에요 / 예요. Regardez la dernière lettre de chaque mot que vous remplissez : 받침 présente → 이에요, pas de 받침 → 예요.')]
+ ],
+ check:['Je sais dire mon prénom en coréen.','Je sais dire de quel pays je viens.','Je sais dire que je suis étudiant(e).','Je choisis 이에요 / 예요 correctement.','Je sais demander son prénom à quelqu’un.']};
+
+F[6]={intro:'Nommer les lieux autour de soi et dire où l’on va. En coréen, la destination vient avant le verbe.',
+ secs:[
+  ['Les lieux du quotidien',T.tiles([['학교','hak-gyo','école'],['교실','gyo-sil','salle de classe'],['도서관','do-seo-gwan','bibliothèque'],['기숙사','gi-suk-sa','résidence'],['식당','sik-dang','cafétéria'],['은행','eun-haeng','banque'],['병원','byeong-won','hôpital'],['카페','ka-pe','café'],['편의점','pyeon-ui-jeom','supérette'],['집','jip','maison']],'amber')+T.note('example','Ce sont tous des noms. Ajoutez une particule et un verbe, et ils deviennent des phrases : 도서관 → 도서관에 → 도서관에 가요.')],
+  ['La particule de lieu 에',T.p('Se colle au nom du lieu pour marquer la <b>destination</b>.')+T.tiles([['학교','+ 에 + 가요','= 학교에 가요']])+T.p('에 ne change <b>jamais</b> : la 받침 du nom n’a aucun effet. 학교에, 교실에, 도서관에, 카페에.')+T.note('warn','Contrairement à 은 / 는 et à 이에요 / 예요, 에 n’a qu’une seule forme. Écrivez-la attachée au nom du lieu : 기숙사에, 은행에.')],
+  ['가요 et 와요',T.p('Deux verbes de mouvement. La différence est la direction, vue de l’endroit où se trouve le locuteur.')+T.two(T.box('가다 → 가요','aller (en s’éloignant d’ici)',T.p('Mouvement depuis l’endroit où vous êtes, vers un autre.<br><b>저는 도서관에 가요.</b> Je vais à la bibliothèque.<br><b>친구는 기숙사에 가요.</b> Mon ami va à la résidence.')),T.box('오다 → 와요','venir (vers ici)',T.p('Mouvement depuis ailleurs, vers vous.<br><b>저는 집에 와요.</b> Je rentre à la maison.<br><b>학생이 교실에 와요.</b> Un étudiant arrive en classe.')))+T.note('warn','오다 devient 와요, pas 오아요. Les voyelles fusionnent : 오 + 아요 → 와요. 가다, lui, est régulier : 가 + 아요 → 가요.')],
+  ['Construire la phrase',T.p('Schéma : <b>Thème + 은/는 + Lieu + 에 + 가요 / 와요</b>')+T.ex([['저는 학교에 가요.','jeo-neun hak-gyo-e ga-yo','Je vais à l’école.'],['저는 도서관에 가요.','jeo-neun do-seo-gwa-ne ga-yo','Je vais à la bibliothèque.'],['친구는 식당에 가요.','chin-gu-neun sik-dang-e ga-yo','Mon ami va à la cafétéria.'],['저는 집에 와요.','jeo-neun ji-be wa-yo','Je rentre à la maison.']])+T.p('À l’oral, le thème est souvent omis : <b>도서관에 가요.</b> est une réponse complète et naturelle.')+T.note('remember','Le coréen place la destination avant le verbe. Pas « je vais à la bibliothèque » mais « bibliothèque-à vais ». Le verbe est toujours en dernier : 도서관에 가요, jamais 가요 도서관에.')],
+  ['Demander où l’on va',T.tiles([['어디','eo-di','où'],['에','e','à'],['가요?','ga-yo','aller']])+T.p('<b>어디 + 에 + 가요? = 어디에 가요?</b> (Où allez-vous ?)')+T.ex([['어디에 가요?','eo-di-e ga-yo','Où allez-vous ?'],['식당에 가요.','sik-dang-e ga-yo','Je vais à la cafétéria.'],['저는 은행에 가요.','jeo-neun eun-haeng-e ga-yo','Je vais à la banque.']])+T.note('example','어디에 와요? existe, mais au quotidien on entend bien plus souvent 어디에 가요?, car on demande en général où va l’autre personne.')],
+  ['À pratiquer : décrire un trajet',T.ul(['<b>1. Point de départ</b> : où êtes-vous maintenant ? → 교실? 기숙사?','<b>2. Destination</b> : ajoutez 에 au nom du lieu.','<b>3. Verbe</b> : on s’éloigne → 가요. On se rapproche de l’interlocuteur → 와요.'])+T.ex([['교실 → 도서관','','도서관에 가요.'],['기숙사 → 식당','','식당에 가요.'],['학교 → 집','','집에 가요.'],['기숙사 → 교실','','교실에 와요. (on se rapproche de l’interlocuteur)']])+T.p('<b>À vous :</b> écrivez cinq phrases sur des lieux où vous allez vraiment cette semaine, puis testez-vous avec les cartes et le quiz du module.')],
+  ['À pratiquer',T.ul(['<b>Où vas-tu ?</b> Posez 어디에 가요? cinq fois. Chaque réponse doit citer un lieu différent : 도서관에 가요, 식당에 가요, 은행에 가요…','<b>가요 ou 와요 ?</b> A donne un point de départ et une destination. B choisit le verbe : on s’éloigne → 가요, on se rapproche de l’interlocuteur → 와요.','<b>Votre vraie vie</b> : dites trois lieux où vous irez vraiment. 저는 카페에 가요. 저는 편의점에 가요.'])],
+  ['Petit dialogue',T.dlg([['A','안녕하세요. 어디에 가요?','an-nyeong-ha-se-yo. eo-di-e ga-yo','Bonjour. Où allez-vous ?'],['B','도서관에 가요.','do-seo-gwa-ne ga-yo','À la bibliothèque.'],['A','저는 식당에 가요.','jeo-neun sik-dang-e ga-yo','Moi, je vais à la cafétéria.'],['B','네, 감사합니다.','ne, gam-sa-ham-ni-da','D’accord, merci.']])]
+ ],
+ check:['Je connais dix noms de lieux en coréen.','Je colle 에 à un nom de lieu.','J’utilise 가요 et 와요 correctement.','Je sais demander 어디에 가요 ?','Je sais répondre avec un vrai lieu.']};
+
+F[7]={intro:'Le coréen a deux séries de nombres. Celle qu’on emploie dépend de ce qu’on compte. Ne les apprenez pas comme une liste isolée : rattachez chacune à une situation (prix, téléphone, nombre d’objets).',
+ secs:[
+  ['Deux systèmes de nombres',T.two(T.box('한자어 수사 · sino-coréens','일, 이, 삼, 사, 오…',T.ul(['les prix (천 원)','les numéros de téléphone','les dates, les minutes','les adresses, les numéros de chambre'])),T.box('고유어 수사 · coréens natifs','하나, 둘, 셋, 넷, 다섯…',T.ul(['combien de choses (두 개)','combien de personnes (세 명)','l’heure (네 시)','l’âge'])))+T.note('warn','L’heure utilise des nombres natifs, mais les minutes des sino-coréens. 두 시 삼십 분 = 2 h 30. Mélanger les deux dans une même expression est normal.')],
+  ['Sino-coréens',T.tiles([['일','il','1'],['이','i','2'],['삼','sam','3'],['사','sa','4'],['오','o','5'],['육','yuk','6'],['칠','chil','7'],['팔','pal','8'],['구','gu','9'],['십','sip','10']],'amber')+T.tiles([['십','sip','10'],['백','baek','100'],['천','cheon','1 000'],['만','man','10 000']])+T.p('On combine de gauche à droite : <b>이천</b> = 2 000 · <b>삼천오백</b> = 3 500 · <b>만</b> = 10 000.')],
+  ['Coréens natifs',T.tiles([['하나','ha-na','1'],['둘','dul','2'],['셋','set','3'],['넷','net','4'],['다섯','da-seot','5'],['여섯','yeo-seot','6'],['일곱','il-gop','7'],['여덟','yeo-deol','8'],['아홉','a-hop','9'],['열','yeol','10']],'amber')+T.p('<b>Devant un compteur, quatre nombres changent de forme :</b>')+T.ex([['하나 → 한','ha-na → han gae','un objet (jamais 하나 개)'],['둘 → 두','dul → du jan','deux tasses'],['셋 → 세','set → se byeong','trois bouteilles'],['넷 → 네','net → ne geu-reut','quatre bols']])+T.p('À partir de <b>다섯</b>, aucune forme ne change.')],
+  ['Les prix',T.p('La monnaie coréenne est le <b>원</b> (won).')+T.tiles([['천 원','cheon won','1 000'],['이천 원','i-cheon won','2 000'],['삼천 원','sam-cheon won','3 000'],['오천 원','o-cheon won','5 000'],['만 원','man won','10 000']],'amber')+T.ex([['이거 얼마예요?','i-geo eol-ma-ye-yo','Combien ça coûte ?'],['천 원이에요.','cheon wo-ni-e-yo','C’est 1 000 wons.'],['커피가 얼마예요?','keo-pi-ga eol-ma-ye-yo','Combien coûte le café ?']])+T.note('example','원 finit par ㄴ (une 받침), donc la réponse prend toujours 이에요 : 천 원이에요, 만 원이에요.')],
+  ['Les numéros de téléphone',T.p('On lit un numéro chiffre par chiffre, avec les nombres sino-coréens.')+T.note('example','010-1234-5678 → <b>공일공 – 일이삼사 – 오육칠팔</b>')+T.ex([['전화번호가 뭐예요?','jeon-hwa-beon-ho-ga mwo-ye-yo','Quel est votre numéro de téléphone ?'],['공일공-일이삼사-오육칠팔이에요.','gong-il-gong-il-i-sam-sa-o-yuk-chil-pal-i-e-yo','C’est le 010-1234-5678.'],['다시 말해 주세요.','da-si mal-hae ju-se-yo','Répétez, s’il vous plaît.']])+T.note('warn','Le 0 d’un numéro se dit 공 (gong). Faites une petite pause entre les groupes de chiffres pour aider l’auditeur à suivre.')],
+  ['Les compteurs',T.p('Le coréen compte rarement un nombre seul : il l’associe à un <b>compteur</b> qui correspond à l’objet.')+T.tiles([['개','gae','choses en général'],['명','myeong','personnes'],['잔','jan','tasses, verres'],['병','byeong','bouteilles'],['권','gwon','livres']],'amber')+T.ex([['사과 두 개','sa-gwa du gae','deux pommes'],['학생 세 명','hak-saeng se myeong','trois étudiants'],['커피 한 잔','keo-pi han jan','une tasse de café']])+T.p('Pour demander une quantité : <b>몇 개예요?</b> (combien de choses ?) · <b>몇 명이에요?</b> (combien de personnes ?)')],
+  ['Au magasin',T.dlg([['A','이거 얼마예요?','i-geo eol-ma-ye-yo','Combien ça coûte ?'],['B','이천 원이에요.','i-cheon wo-ni-e-yo','2 000 wons.'],['A','두 개 주세요.','du gae ju-se-yo','Deux, s’il vous plaît.'],['B','네, 사천 원이에요.','ne, sa-cheon wo-ni-e-yo','D’accord, ça fait 4 000 wons.'],['A','감사합니다.','gam-sa-ham-ni-da','Merci.']])+T.p('<b>Quelle série ?</b> 이천 원 (prix) → sino-coréen · 두 개 (quantité) → natif · 공일공 (téléphone) → sino-coréen · 세 명 (personnes) → natif.')+T.note('remember','Ce que vous <b>lisez</b> comme un nombre (prix, numéros) → sino-coréen. Ce que vous <b>comptez</b> (objets, personnes) → coréen natif.')]
+ ],
+ check:['Je sais compter 일–십 et 하나–열.','Je sais quand utiliser chaque série.','Je sais demander et répondre 얼마예요 ?','Je sais lire un numéro de téléphone à voix haute.','Je sais utiliser 개, 명, 잔, 병, 권.']};
+
+F[8]={intro:'Une seule structure de phrase couvre presque toutes les commandes en Corée : aliment, nombre, compteur, 주세요.',
+ secs:[
+  ['Plats et boissons',T.p('<b>Plats</b>')+T.tiles([['비빔밥','bi-bim-bap','riz aux légumes'],['김밥','gim-bap','rouleau de riz aux algues'],['라면','ra-myeon','nouilles instantanées'],['김치','gim-chi','kimchi']],'amber')+T.p('<b>Boissons</b>')+T.tiles([['물','mul','eau'],['커피','keo-pi','café'],['주스','ju-seu','jus'],['우유','u-yu','lait']],'amber')+T.note('example','On peut commander avec le nom seul : <b>비빔밥 주세요. 커피 주세요.</b> Ajoutez une quantité quand il en faut plus d’un.')],
+  ['주세요 : demander poliment',T.p('<b>ju-se-yo</b> · « donnez-moi, s’il vous plaît »')+T.tiles([['물','ce que vous voulez'],['+ 주세요','demande polie'],['= 물 주세요','De l’eau, s’il vous plaît.']])+T.ex([['물 주세요.','mul ju-se-yo','Dans un restaurant : demander de l’eau.'],['김밥 주세요.','gim-bap ju-se-yo','Commander un plat.'],['이거 주세요.','i-geo ju-se-yo','Dans un magasin, en montrant : « ceci, s’il vous plaît ».']])+T.note('warn','주세요 demande un <b>objet</b>, pas une action. Pour « parlez lentement, s’il vous plaît », il faut une forme verbale : 천천히 말해 주세요.')],
+  ['Choisir le bon compteur',T.p('Imaginez comment la nourriture arrive sur votre table. Cela vous donne le compteur.')+T.tiles([['개','gae','pièces, choses une par une','김밥 한 개'],['잔','jan','tasses et verres','커피 두 잔'],['병','byeong','bouteilles','주스 세 병'],['그릇','geu-reut','bols (riz, soupe)','비빔밥 한 그릇']],'amber')+T.note('example','Pour l’eau, les deux fonctionnent : <b>물 한 잔</b> est un verre d’eau, <b>물 한 병</b> est une bouteille d’eau. Choisissez celui qui correspond à ce que vous recevez.')+T.note('warn','Ne dites jamais 하나 그릇 ni 둘 잔. Devant un compteur, c’est toujours 한 그릇, 두 잔.')],
+  ['Le schéma complet',T.p('<b>Aliment / boisson + Nombre + Compteur + 주세요</b>')+T.ex([['비빔밥 한 그릇 주세요.','bi-bim-bap han geu-reut ju-se-yo','Un bibimbap, s’il vous plaît.'],['커피 두 잔 주세요.','keo-pi du jan ju-se-yo','Deux cafés, s’il vous plaît.'],['김밥 세 개 주세요.','gim-bap se gae ju-se-yo','Trois gimbap, s’il vous plaît.'],['물 한 병 주세요.','mul han byeong ju-se-yo','Une bouteille d’eau, s’il vous plaît.']])],
+  ['Répondre au personnel',T.ex([['뭐 드릴까요?','mwo deu-ril-kka-yo','Qu’est-ce que je vous sers ?'],['몇 개 드릴까요?','myeot gae deu-ril-kka-yo','Combien en voulez-vous ?'],['여기요 / 저기요','yeo-gi-yo / jeo-gi-yo','Excusez-moi (pour appeler le serveur)']])+T.p('<b>Commander deux choses avec 하고</b> (« et ») :')+T.two(T.box('김밥 한 개하고 커피 한 잔 주세요.','gim-bap han gae-ha-go keo-pi han jan ju-se-yo','<p>Un gimbap et un café, s’il vous plaît.</p>'),T.p('<b>하고</b> se colle directement au premier élément, sans espace.'))],
+  ['Au restaurant',T.dlg([['A','여기요. 메뉴 주세요.','yeo-gi-yo. me-nyu ju-se-yo','Excusez-moi. Le menu, s’il vous plaît.'],['B','네. 뭐 드릴까요?','ne. mwo deu-ril-kka-yo','Bien sûr. Qu’est-ce que je vous sers ?'],['A','비빔밥 한 그릇 주세요.','bi-bim-bap han geu-reut ju-se-yo','Un bibimbap, s’il vous plaît.'],['B','음료는요?','eum-nyo-neun-yo','Et comme boisson ?'],['A','물 두 잔 주세요.','mul du jan ju-se-yo','Deux verres d’eau, s’il vous plaît.'],['B','네, 감사합니다.','ne, gam-sa-ham-ni-da','Très bien, merci.']])+T.p('<b>Quatre étapes pour construire sa commande :</b> 1. choisir le plat ou la boisson · 2. décider la quantité (nombre natif) · 3. choisir le compteur (개, 잔, 병, 그릇) · 4. terminer par 주세요, ce qui rend la phrase polie.')]
+ ],
+ check:['Je connais huit mots de plats et de boissons.','Je sais utiliser 주세요 pour demander quelque chose.','Je change 하나 / 둘 / 셋 / 넷 devant un compteur.','Je choisis le bon compteur pour chaque aliment.','Je relie deux articles avec 하고.']};
+
+F[9]={intro:'Dire ce qu’on aime et ce qu’on n’aime pas : nourriture, loisirs, musique. Savoir refuser poliment fait partie de la leçon.',
+ secs:[
+  ['좋아해요 et 싫어해요',T.p('Trois expressions, de la plus positive à la plus négative.')+T.two(T.box('좋아해요','jo-a-hae-yo · j’aime','<p>Pour la nourriture, les loisirs, les gens, les activités : tout ce qu’on apprécie.</p>')+T.box('안 좋아해요','an jo-a-hae-yo · je n’aime pas','<p>Plus doux et plus indirect. Le choix sûr dans la plupart des conversations.</p>'),T.box('싫어해요','si-reo-hae-yo · je déteste','<p>Plus fort et plus net. Correct pour la nourriture, mais brusque avec les gens.</p>'))+T.note('example','Les deux formes sont polies (-해요) : on peut les employer avec des amis, du personnel et des personnes qu’on vient de rencontrer. Pour respecter les goûts de quelqu’un, choisissez 안 좋아해요 plutôt que 싫어해요.')],
+  ['La particule d’objet 을 / 를',T.p('Elle marque la chose vers laquelle le sentiment ou l’action est dirigé.')+T.tiles([['저는','thème'],['커피','objet'],['를','particule'],['좋아해요','verbe']])+T.p('<b>Quelle forme ? Regardez la 받침.</b>')+T.two(T.box('받침 O → 을','le nom finit par une consonne',T.p('음식 + 을 → 음식을<br>음악 + 을 → 음악을')),T.box('받침 X → 를','le nom finit par une voyelle',T.p('커피 + 를 → 커피를<br>영화 + 를 → 영화를<br>김치 : 치 n’a pas de 받침, donc 김치를')))+T.note('warn','À l’oral décontracté, les Coréens suppriment souvent 을 / 를. Gardez-les pendant l’apprentissage : bien maîtriser la particule rendra les phrases plus longues bien plus faciles ensuite.')],
+  ['Qu’est-ce que vous aimez ?',T.p('<b>Nourriture et boissons</b>')+T.tiles([['김치','gim-chi','kimchi'],['비빔밥','bi-bim-bap','bibimbap'],['라면','ra-myeon','nouilles instantanées'],['커피','keo-pi','café'],['매운 음식','mae-un eum-sik','nourriture épicée']],'amber')+T.p('<b>Loisirs et centres d’intérêt</b>')+T.tiles([['영화','yeong-hwa','films'],['음악','eu-mak','musique'],['운동','un-dong','sport'],['여행','yeo-haeng','voyage'],['한국어','han-gu-geo','le coréen']],'amber')+T.ex([['저는 한국어를 좋아해요.','jeo-neun han-gu-geo-reul jo-a-hae-yo','J’aime le coréen.'],['저는 음악을 좋아해요.','jeo-neun eu-ma-geul jo-a-hae-yo','J’aime la musique. (악 a une 받침 → 을)']])],
+  ['Dire non avec 안',T.p('<b>안 + 좋아해요 = 안 좋아해요</b> : 안 se place devant le verbe, avec une espace. Même chose pour 안 먹어요, 안 가요.')+T.ex([['저는 커피를 안 좋아해요.','jeo-neun keo-pi-reul an jo-a-hae-yo','Je n’aime pas trop le café. → doux'],['저는 커피를 싫어해요.','jeo-neun keo-pi-reul si-reo-hae-yo','Je déteste le café. → net et fort'],['저는 매운 음식을 안 좋아해요.','jeo-neun mae-un eum-si-geul an jo-a-hae-yo','Je n’aime pas la nourriture épicée.']])+T.p('Si on vous propose un plat que vous ne voulez pas, 안 좋아해요 sonne plus aimable que 싫어해요.')],
+  ['Demander les goûts',T.ex([['뭐를 좋아해요?','mwo-reul jo-a-hae-yo','Qu’est-ce que vous aimez ? (forme courante)'],['무엇을 좋아해요?','mu-eo-seul jo-a-hae-yo','Qu’est-ce que vous aimez ? (forme plus soutenue)'],['커피를 좋아해요?','keo-pi-reul jo-a-hae-yo','Vous aimez le café ? (la voix monte)']])+T.p('<b>Parler de deux choses avec 하고 :</b>')+T.note('example','<b>저는 영화하고 음악을 좋아해요.</b> J’aime les films et la musique. La particule 을 / 를 ne se colle qu’au dernier élément de la liste.')+T.p('Schéma de réponse : <b>저는 + objet + 을/를 + 좋아해요 / 안 좋아해요</b>.')],
+  ['Poser des questions sur les goûts',T.dlg([['A','뭐를 좋아해요?','mwo-reul jo-a-hae-yo','Qu’est-ce que tu aimes ?'],['B','저는 한국 음식을 좋아해요.','jeo-neun han-guk eum-si-geul jo-a-hae-yo','J’aime la cuisine coréenne.'],['A','김치를 좋아해요?','gim-chi-reul jo-a-hae-yo','Tu aimes le kimchi ?'],['B','네, 좋아해요. 마리 씨는요?','ne, jo-a-hae-yo. ma-ri ssi-neun-yo','Oui, j’aime. Et toi, Marie ?'],['A','저는 매운 음식을 안 좋아해요.','jeo-neun mae-un eum-si-geul an jo-a-hae-yo','Je n’aime pas la nourriture épicée.'],['B','네, 괜찮아요.','ne, gwaen-chan-a-yo','D’accord, ce n’est pas grave.']])+T.ul(['<b>1. Poser la question</b> : 뭐를 좋아해요?','<b>2. Écouter l’objet</b> : le mot avant 을 / 를 est ce que la personne aime.','<b>3. Ajouter votre réponse</b> : être d’accord, ou dire 안 좋아해요 poliment.'])+T.p('씨 après un prénom est une adresse polie : 마리 씨. Ne l’employez jamais avec votre propre nom.')+T.note('remember','Ne pas être d’accord fait partie de la leçon. Il est tout à fait normal de ne pas aimer les mêmes choses. Ce qui compte, c’est de le dire poliment.')],
+  ['À pratiquer',T.ul(['<b>Particules</b> : A dit un nom (커피, 음악, 영화). B ajoute la bonne particule et un verbe : 커피를 좋아해요, 음악을 좋아해요.','<b>Trois questions</b> : demandez à quelqu’un une nourriture, une boisson et un loisir. 김치를 좋아해요? 커피를 좋아해요? 운동을 좋아해요?','<b>Rapporter</b> : dites une chose sur cette personne. 마리는 음악을 좋아해요. 마리는 매운 음식을 안 좋아해요.'])+T.note('remember','Quand on parle de quelqu’un d’autre, la marque du thème change : 저는 → 마리는. Le reste de la phrase reste identique.')]
+ ],
+ check:['Je sais dire ce que j’aime en coréen.','Je choisis 을 / 를 correctement.','Je sais dire non avec 안.','Je connais la différence de ton.','Je sais demander 뭐를 좋아해요 ?']};
+
+F[10]={intro:'Dire comment on se sent et dans quel état sont les choses : c’est amusant, je suis fatigué(e), j’ai mal, c’est bon. Au passage, une nouvelle particule : 이 / 가, celle du sujet.',
+ secs:[
+  ['Objectifs',T.ul(['Décrire un état ou un sentiment avec 재미있어요, 피곤해요, 아파요, 맛있어요.','Choisir la particule du sujet 이 / 가 selon la 받침.','Ne plus confondre 이 / 가 (le sujet) et 을 / 를 (l’objet).'])+T.note('remember','Ces expressions se suffisent à elles-mêmes : 피곤해요 veut déjà dire « je suis fatigué(e) », sans ajouter « je ». Le contexte dit de qui on parle.')],
+  ['Quatre expressions d’état',T.tiles([['재미있어요','jae-mi-i-sseo-yo','c’est amusant, intéressant'],['피곤해요','pi-gon-hae-yo','je suis fatigué(e)'],['아파요','a-pa-yo','j’ai mal, je suis malade'],['맛있어요','ma-si-sseo-yo','c’est bon, délicieux']],'amber')+T.ex([['영화가 재미있어요.','yeong-hwa-ga jae-mi-i-sseo-yo','Le film est intéressant.'],['오늘 피곤해요.','o-neul pi-gon-hae-yo','Aujourd’hui, je suis fatigué(e).'],['머리가 아파요.','meo-ri-ga a-pa-yo','J’ai mal à la tête.'],['음식이 맛있어요.','eum-si-gi ma-si-sseo-yo','La nourriture est bonne.']])],
+  ['La particule du sujet 이 / 가',T.p('Elle marque <b>qui ou ce qui est dans cet état</b> : le sujet de la phrase. Comme les autres particules, elle suit la règle de la 받침.')+T.two(T.box('받침 O → 이','le nom finit par une consonne',T.p('음식 + 이 → 음식이<br>기분 + 이 → 기분이')),T.box('받침 X → 가','le nom finit par une voyelle',T.p('영화 + 가 → 영화가<br>머리 + 가 → 머리가')))+T.ex([['음식이 맛있어요.','eum-si-gi ma-si-sseo-yo','La nourriture est bonne. (음식 + 이)'],['영화가 재미있어요.','yeong-hwa-ga jae-mi-i-sseo-yo','Le film est intéressant. (영화 + 가)']])],
+  ['이 / 가 ou 을 / 를 ?',T.two(T.box('이 / 가 : le sujet','ce qui est dans un état',T.p('음식이 맛있어요.<br>La nourriture <b>est</b> bonne.')),T.box('을 / 를 : l’objet','ce sur quoi porte l’action',T.p('김치를 좋아해요.<br>J’<b>aime</b> le kimchi.')))+T.note('remember','Question test : si la phrase dit comment quelque chose <b>est</b>, c’est 이 / 가. Si elle dit ce que quelqu’un <b>fait ou ressent envers</b> quelque chose, c’est 을 / 를.')],
+  ['Dire comment on se sent',T.ex([['기분이 좋아요.','gi-bu-ni jo-a-yo','Je me sens bien, je suis de bonne humeur.'],['오늘 피곤해요.','o-neul pi-gon-hae-yo','Aujourd’hui, je suis fatigué(e).'],['머리가 아파요.','meo-ri-ga a-pa-yo','J’ai mal à la tête.']])+T.p('기분 (gi-bun) veut dire « humeur, état d’esprit ». Avec 이, cela donne 기분이 좋아요 : littéralement « l’humeur est bonne ».')],
+  ['Petit dialogue',T.dlg([['A','영화가 재미있어요?','yeong-hwa-ga jae-mi-i-sseo-yo','Le film est intéressant ?'],['B','네, 재미있어요.','ne, jae-mi-i-sseo-yo','Oui, il est intéressant.'],['A','음식은요?','eum-sig-eun-yo','Et la nourriture ?'],['B','음식이 맛있어요.','eum-si-gi ma-si-sseo-yo','La nourriture est bonne.'],['A','저는 오늘 피곤해요.','jeo-neun o-neul pi-gon-hae-yo','Moi, aujourd’hui, je suis fatigué(e).'],['B','괜찮아요?','gwaen-chan-a-yo','Ça va ?']])],
+  ['À pratiquer',T.ul(['<b>État du jour</b> : dites une phrase vraie sur vous aujourd’hui. 오늘 피곤해요. 기분이 좋아요. 머리가 아파요.','<b>Choisir la particule</b> : 음식, 영화, 머리, 기분 — ajoutez 이 ou 가, puis une expression d’état. 음식이 맛있어요.','<b>Deux phrases</b> : une avec 이 / 가, une avec 을 / 를. 영화가 재미있어요. 저는 영화를 좋아해요.'])]
+ ],
+ check:['Je connais les expressions 재미있어요, 피곤해요, 아파요, 맛있어요.','Je sais dire comment je me sens aujourd’hui.','Je choisis 이 / 가 selon la 받침.','Je distingue 이 / 가 et 을 / 를.']};
+
+F[11]={intro:'Trouver un lieu et l’expliquer à quelqu’un d’autre. Le coréen nomme toujours le point de référence en premier.',
+ secs:[
+  ['Objectifs',T.ul(['Demander où se trouve un bâtiment, une salle ou un objet avec 어디에 있어요 ?','Décrire une position avec 앞, 뒤, 옆, 위, 아래 et un lieu de référence.','Ajouter une information du même type avec -도.'])+T.note('remember','Le coréen nomme d’abord le point de référence, pas « à côté de la cafétéria » en fin de phrase : 식당 옆에, cafétéria-à-côté-de.')],
+  ['있어요 et 없어요',T.two(T.box('있어요','i-sseo-yo · il y a, il existe','<p>교실에 학생이 있어요.<br>Il y a un étudiant dans la salle.<br><br>학교에 은행이 있어요.<br>Il y a une banque à l’école.</p>'),T.box('없어요','eop-seo-yo · il n’y a pas','<p>기숙사에 은행이 없어요.<br>Il n’y a pas de banque dans la résidence.<br><br>교실에 학생이 없어요.<br>Il n’y a pas d’étudiant dans la salle.</p>'))+T.tiles([['학교','lieu'],['에','particule'],['있어요','il y a']])+T.p('Le lieu prend toujours <b>에</b>. C’est le même 에 que le module 6, mais avec 있어요 / 없어요 il marque où se trouve quelque chose, pas où l’on va.')],
+  ['Les noms de position',T.tiles([['앞','ap','devant'],['뒤','dwi','derrière'],['옆','yeop','à côté de'],['위','wi','sur, au-dessus'],['아래','a-rae','sous, en dessous']],'amber')+T.p('<b>Lieu de référence + nom de position + 에</b>')+T.ex([['식당 옆','sik-dang yeop','à côté de la cafétéria'],['학교 앞에','hak-gyo a-pe','devant l’école'],['책상 위에','chaek-sang wi-e','sur le bureau']])+T.note('warn','N’employez jamais un nom de position seul. 옆에 있어요 ne dit pas à côté de quoi. Nommez toujours d’abord le lieu de référence.')],
+  ['Expliquer où est un lieu',T.p('<b>Lieu + 은/는 + Lieu de référence + nom de position + 에 + 있어요</b>')+T.ex([['도서관은 식당 옆에 있어요.','do-seo-gwa-neun sik-dang yeo-pe i-sseo-yo','La bibliothèque est à côté de la cafétéria.'],['은행은 학교 앞에 있어요.','eun-haeng-eun hak-gyo a-pe i-sseo-yo','La banque est devant l’école.'],['병원은 기숙사 뒤에 없어요.','byeong-wo-neun gi-suk-sa dwi-e eop-seo-yo','L’hôpital n’est pas derrière la résidence.']])+T.p('은/는 présente le lieu qu’on explique. 이/가 présente ce qui existe quelque part.')],
+  ['Demander où se trouve un lieu',T.tiles([['은행','lieu'],['이','받침 O → 이'],['어디에 있어요?','où est-ce ?']])+T.ex([['은행이 어디에 있어요?','eun-haeng-i eo-di-e i-sseo-yo','Où est la banque ? (행 a une 받침 → 이)'],['은행은 도서관 앞에 있어요.','eun-haeng-eun do-seo-gwan a-pe i-sseo-yo','La banque est devant la bibliothèque.'],['카페가 어디에 있어요?','ka-pe-ga eo-di-e i-sseo-yo','Où est le café ? (페 n’a pas de 받침 → 가)']])+T.note('example','Après qu’on vous a indiqué le chemin, terminez poliment : <b>감사합니다.</b>')],
+  ['La particule -도',T.p('<b>도</b> (do) : aussi. Elle ajoute un deuxième élément du même type à ce que vous venez de dire.')+T.ex([['도서관은 식당 옆에 있어요. 은행도 식당 옆에 있어요.','','La bibliothèque est à côté de la cafétéria. La banque aussi.'],['학교에 식당이 있어요. 은행도 있어요.','hak-gyo-e sik-dang-i i-sseo-yo. eun-haeng-do i-sseo-yo','Il y a une cafétéria à l’école. Il y a une banque aussi.'],['책상 위에 책이 있어요. 공책도 있어요.','chaek-sang wi-e chae-gi i-sseo-yo. gong-chaek-do i-sseo-yo','Il y a un livre sur le bureau. Un cahier aussi.']])+T.note('warn','-도 remplace 은/는 et 이/가 : il ne s’empile pas dessus. Écrivez 은행도, jamais 은행은도 ni 은행이도. Tous occupent la même place juste après le nom.')],
+  ['Demander son chemin',T.dlg([['A','저기요. 은행이 어디에 있어요?','jeo-gi-yo. eun-haeng-i eo-di-e i-sseo-yo','Excusez-moi. Où est la banque ?'],['B','은행은 도서관 앞에 있어요.','eun-haeng-eun do-seo-gwan a-pe i-sseo-yo','La banque est devant la bibliothèque.'],['A','카페도 있어요?','ka-pe-do i-sseo-yo','Il y a aussi un café ?'],['B','네, 카페도 있어요.','ne, ka-pe-do i-sseo-yo','Oui, il y a un café aussi.'],['A','감사합니다.','gam-sa-ham-ni-da','Merci.']])+T.ul(['<b>1. Nommer le lieu</b> : ajoutez 은/는 à ce que vous expliquez.','<b>2. Donner un point de référence</b> : un bâtiment que l’auditeur connaît.','<b>3. Ajouter le nom de position</b> : 앞 · 뒤 · 옆 · 위 · 아래 + 에.','<b>4. Finir par 있어요</b> (ou 없어요 si ce n’est pas là).'])],
+  ['À pratiquer',T.ul(['<b>Demander cinq fois</b> : 도서관이 어디에 있어요? 식당이 어디에 있어요? Surveillez la particule : 받침 O → 이.','<b>Répondre avec une référence</b> : chaque réponse doit nommer un lieu de référence et une position. 도서관은 식당 옆에 있어요.','<b>Ajouter avec -도</b> : après une première réponse, ajoutez un autre lieu. 카페도 있어요? → 네, 카페도 있어요.'])+T.note('remember','Commencez par 저기요 quand vous abordez un inconnu. C’est la façon normale d’ouvrir la conversation avec quelqu’un qu’on ne connaît pas.')]
+ ],
+ check:['Je sais demander où est un lieu.','Je connais les cinq noms de position.','Je sais expliquer un lieu complètement.','J’utilise 있어요 et 없어요 correctement.','Je sais ajouter une information avec -도.']};
+
+F[12]={intro:'Dire l’heure et décrire ce qu’on fait et quand. Ce module porte sur l’heure pleine, donc seulement 한 시 à 열두 시.',
+ secs:[
+  ['Objectifs',T.ul(['Dire l’heure : demander 몇 시예요 ? et répondre avec les heures en nombres natifs.','Dire quand on fait quelque chose : heure + 에 + verbe.','Décrire sa journée en quatre ou cinq phrases, dans l’ordre du temps.'])+T.note('remember','Les heures utilisent les nombres natifs, les minutes les sino-coréens. Ce module ne traite que l’heure : il suffit de connaître 한 시 à 열두 시.')],
+  ['몇 시예요 ?',T.ex([['지금 몇 시예요?','ji-geum myeot si-ye-yo','Quelle heure est-il maintenant ?'],['세 시예요.','se si-ye-yo','Il est trois heures.']])+T.p('<b>Quatre heures changent de forme :</b>')+T.ex([['하나 → 한 시','han si','1 h (jamais 하나 시)'],['둘 → 두 시','du si','2 h'],['셋 → 세 시','se si','3 h'],['넷 → 네 시','ne si','4 h']])],
+  ['Les douze heures',T.tiles([['한 시','han si','1 h'],['두 시','du si','2 h'],['세 시','se si','3 h'],['네 시','ne si','4 h'],['다섯 시','da-seot si','5 h'],['여섯 시','yeo-seot si','6 h'],['일곱 시','il-gop si','7 h'],['여덟 시','yeo-deol si','8 h'],['아홉 시','a-hop si','9 h'],['열 시','yeol si','10 h'],['열한 시','yeol-han si','11 h'],['열두 시','yeol-du si','12 h']],'amber')+T.p('<b>Quel moment de la journée ?</b>')+T.tiles([['아침','a-chim','matin'],['오전','o-jeon','a.m.'],['오후','o-hu','après-midi / p.m.'],['밤','bam','nuit']])+T.p('On le place avant l’heure : <b>아침 일곱 시 · 오후 두 시 · 밤 열한 시</b>.')],
+  ['Les verbes de routine',T.p('Cinq verbes couvrent l’essentiel d’une journée ordinaire.')+'<div class="scroll"><table><thead><tr><th></th><th style="font:700 .8rem var(--f-body)">Forme du dictionnaire</th><th style="font:700 .8rem var(--f-body)">Forme polie</th></tr></thead><tbody>'+[['se lever','일어나다','일어나요','i-reo-na-yo'],['dormir','자다','자요','ja-yo'],['manger','먹다','먹어요','meo-geo-yo'],['aller','가다','가요','ga-yo'],['étudier','공부하다','공부해요','gong-bu-hae-yo']].map(function(r){return '<tr><th style="font:600 .85rem var(--f-body)">'+r[0]+'</th><td><b>'+r[1]+'</b></td><td><b>'+r[2]+'</b>'+r[3]+'</td></tr>'}).join('')+'</tbody></table></div>'+T.p('Les verbes en -하다 deviennent -해요 : 공부하다 → 공부해요, 운동하다 → 운동해요.')],
+  ['Heure + 에 + verbe',T.tiles([['일곱 시','heure'],['에','particule'],['일어나요','verbe']])+T.p('<b>에</b> relie l’heure à l’action. Sans lui, la phrase sonne inachevée à l’oreille d’un Coréen.')+T.ex([['아침 일곱 시에 일어나요.','a-chim il-gop si-e i-reo-na-yo','Je me lève à sept heures du matin.'],['여덟 시에 학교에 가요.','yeo-deol si-e hak-gyo-e ga-yo','Je vais à l’école à huit heures.'],['밤 열한 시에 자요.','bam yeol-han si-e ja-yo','Je vais dormir à onze heures du soir.']])+T.note('warn','N’employez pas 에 quand vous dites simplement l’heure. 세 시예요, pas 세 시에예요.')],
+  ['몇 시에 … ?',T.p('몇 시예요 ? demande l’heure qu’il est. 몇 시에 … ? demande quand une action a lieu.')+T.two(T.box('몇 시예요?','quelle heure est-il ?','<p>→ 세 시예요.<br>Pas de verbe d’action, pas de 에.</p>'),T.box('몇 시에 …?','à quelle heure … ?','<p>→ 일곱 시에 일어나요.<br>Un verbe suit, et la réponse a besoin de 에.</p>'))+T.ex([['몇 시에 일어나요?','myeot si-e i-reo-na-yo','À quelle heure vous levez-vous ?'],['몇 시에 학교에 가요?','myeot si-e hak-gyo-e ga-yo','À quelle heure allez-vous à l’école ?'],['몇 시에 자요?','myeot si-e ja-yo','À quelle heure vous couchez-vous ?']])],
+  ['Ma journée',T.p('<b>Un emploi du temps type</b>')+T.ex([['아침 7시 → 일어나요','','Je me lève.'],['8시 → 학교에 가요','','Je vais à l’école.'],['12시 → 밥을 먹어요','','Je mange.'],['오후 2시 → 공부해요','','J’étudie.'],['밤 11시 → 자요','','Je dors.']])+T.p('<b>Dits en phrases complètes :</b>')+T.ul(['아침 일곱 시에 일어나요.','여덟 시에 학교에 가요.','열두 시에 밥을 먹어요.','오후 두 시에 공부해요.','밤 열한 시에 자요.'])+T.note('example','밥을 먹어요 utilise la particule d’objet 을 du module 9 : les éléments commencent à se combiner. À vous : écrivez votre propre emploi du temps en cinq phrases coréennes et dites-les à voix haute.')],
+  ['À pratiquer',T.ul(['<b>Horloge</b> : A écrit une heure (1:00, 4:00, 11:00, 12:00). B la dit : 한 시, 네 시, 열한 시, 열두 시.','<b>몇 시에 … ?</b> Posez quatre questions sur les habitudes : 몇 시에 일어나요? 몇 시에 밥을 먹어요? 몇 시에 공부해요? 몇 시에 자요?','<b>Comparer vos journées</b> : dites une phrase où vos routines diffèrent. 저는 일곱 시에 일어나요. 마리는 아홉 시에 일어나요.'])+T.note('remember','L’heure d’une action demande 에. L’heure seule n’en demande pas. 세 시예요 · 세 시에 공부해요.')+T.dlg([['A','몇 시에 일어나요?','myeot si-e i-reo-na-yo','À quelle heure vous levez-vous ?'],['B','아침 일곱 시에 일어나요.','a-chim il-gop si-e i-reo-na-yo','Je me lève à sept heures.'],['A','몇 시에 자요?','myeot si-e ja-yo','À quelle heure vous couchez-vous ?'],['B','밤 열한 시에 자요.','bam yeol-han si-e ja-yo','Je me couche à onze heures du soir.']])]
+ ],
+ check:['Je sais demander et répondre 몇 시예요 ?','Je sais dire 한 시 à 열두 시.','J’utilise 아침, 오후, 밤 correctement.','Je connais cinq verbes de routine.','Je sais dire quand je fais quelque chose.']};
+
+F[13]={intro:'Le module qui relie tout : les particules, les structures de phrase et de vraies conversations, du premier bonjour à 같이 가요.',
+ secs:[
+  ['Objectifs',T.ul(['Choisir la bonne particule : 은/는, 이/가, 을/를, -에, -도, selon ce que la phrase doit faire.','Relier ses phrases : se présenter, demander un lieu, dire une préférence, commander, dans l’ordre d’une conversation.','Faire le point sur ce que vous savez déjà, et repérer quoi retravailler.'])+T.note('remember','N’essayez pas de mémoriser chaque règle de particule. Comprenez ce que chacune fait dans la phrase, et choisissez-la selon son rôle.')],
+  ['La carte des particules',T.p('Cinq particules, cinq rôles. C’est le cœur du parcours.')+T.ex([['저는 학생이에요.','은 / 는 · 받침 O → 은','thème : de quoi parle la phrase'],['음식이 맛있어요.','이 / 가 · 받침 O → 이','sujet : qui ou ce qui est dans cet état'],['저는 김치를 좋아해요.','을 / 를 · 받침 O → 을','objet : sur quoi porte l’action'],['학교에 가요. · 세 시에 자요.','에 · une seule forme','lieu ou heure'],['은행도 있어요.','도 · une seule forme','aussi : remplace la particule ci-dessus']])+T.note('remember','Trois des cinq suivent la même règle de la 받침. Si vous entendez une consonne finale, vous pouvez choisir la forme.')],
+  ['Les phrases nominales',T.two(T.box('받침 O → 이에요','',T.p('학생 → 학생이에요<br>한국 사람 → 한국 사람이에요')),T.box('받침 X → 예요','',T.p('마리 → 마리예요<br>학교 → 학교예요')))+T.p('<b>Se présenter une dernière fois</b>')+T.ex([['저는 마리예요.','jeo-neun ma-ri-ye-yo','Je suis Marie.'],['저는 캐나다에서 왔어요.','jeo-neun kae-na-da-e-seo wa-sseo-yo','Je viens du Canada.'],['저는 교환학생이에요.','jeo-neun gyo-hwan-hak-saeng-i-e-yo','Je suis étudiant(e) en échange.']])+T.note('example','은/는 sert aussi à comparer : <b>커피는 좋아해요. 하지만 차는 안 좋아해요.</b> J’aime le café, mais pas le thé.')],
+  ['Lieux, positions et heure',T.p('<b>에 a deux emplois</b>')+T.two(T.box('Destination','avec 가요 / 와요',T.p('학교에 가요.<br>도서관에 가요.<br>집에 와요.')),T.box('Lieu ou heure','avec 있어요 / 없어요, ou un mot de temps',T.p('교실에 학생이 있어요.<br>식당 옆에 있어요.<br>세 시에 공부해요.')))+T.ex([['은행이 어디에 있어요?','eun-haeng-i eo-di-e i-sseo-yo','Où est la banque ?'],['은행은 학교 앞에 있어요.','eun-haeng-eun hak-gyo a-pe i-sseo-yo','La banque est devant l’école.'],['몇 시에 자요?','myeot si-e ja-yo','À quelle heure vous couchez-vous ?']])],
+  ['Demandes et préférences',T.p('<b>주세요 avec une quantité</b>')+T.ex([['물 주세요.','mul ju-se-yo','De l’eau, s’il vous plaît.'],['커피 한 잔 주세요.','keo-pi han jan ju-se-yo','Un café, s’il vous plaît.'],['비빔밥 한 그릇 주세요.','bi-bim-bap han geu-reut ju-se-yo','Un bibimbap, s’il vous plaît.']])+T.p('<b>좋아해요 / 싫어해요 avec 을/를 et 안</b>')+T.ex([['저는 김치를 좋아해요.','jeo-neun gim-chi-reul jo-a-hae-yo','J’aime le kimchi.'],['저는 매운 음식을 안 좋아해요.','jeo-neun mae-un eum-si-geul an jo-a-hae-yo','Je n’aime pas la nourriture épicée.'],['뭐를 좋아해요?','mwo-reul jo-a-hae-yo','Qu’est-ce que vous aimez ?']])],
+  ['Tout relier : cinq gestes',T.ul(['<b>1. Se présenter</b> : 저는 마리예요. 저는 캐나다에서 왔어요.','<b>2. Dire son statut</b> : 저는 교환학생이에요.','<b>3. Demander un lieu</b> : 식당이 어디에 있어요?','<b>4. Dire une préférence</b> : 저는 비빔밥을 좋아해요.','<b>5. Commander poliment</b> : 비빔밥 한 그릇 주세요.'])+T.note('remember','Voilà ce que « parler coréen » veut dire à ce niveau : pas de longues phrases, mais des phrases courtes et correctes, reliées dans un ordre sensé. Chaque structure ci-dessus vient d’un module du parcours. Si vous réussissez ces cinq gestes, vous pouvez gérer une vraie situation du quotidien.')],
+  ['Une conversation plus longue',T.dlg([['A','안녕하세요. 이름이 뭐예요?','an-nyeong-ha-se-yo. i-reu-mi mwo-ye-yo','Bonjour. Comment vous appelez-vous ?'],['B','저는 마리예요. 저는 캐나다에서 왔어요.','jeo-neun ma-ri-ye-yo. jeo-neun kae-na-da-e-seo wa-sseo-yo','Je suis Marie. Je viens du Canada.'],['A','저는 민수예요. 학생이에요?','jeo-neun min-su-ye-yo. hak-saeng-i-e-yo','Je suis Minsu. Vous êtes étudiante ?'],['B','네, 교환학생이에요. 식당이 어디에 있어요?','ne, gyo-hwan-hak-saeng-i-e-yo. sik-dang-i eo-di-e i-sseo-yo','Oui, étudiante en échange. Où est la cafétéria ?'],['A','식당은 도서관 옆에 있어요.','sik-dang-eun do-seo-gwan yeo-pe i-sseo-yo','La cafétéria est à côté de la bibliothèque.'],['B','감사합니다. 저는 비빔밥을 좋아해요.','gam-sa-ham-ni-da. jeo-neun bi-bim-ba-beul jo-a-hae-yo','Merci. J’aime le bibimbap.'],['A','저도 좋아해요. 같이 가요.','jeo-do jo-a-hae-yo. ga-chi ga-yo','Moi aussi. Allons-y ensemble.']])+T.p('Comptez les structures dans ce dialogue : 이에요 / 예요, 에서 왔어요, 이/가 어디에 있어요, 은/는, -도, un nom de position, 좋아해요, -에.')],
+  ['Faites le point',T.p('Regardez chaque domaine honnêtement : ce qui est facile est acquis, le reste dit exactement quel module retravailler.')+'<div class="scroll"><table><thead><tr><th style="font:700 .8rem var(--f-body)">Domaine</th><th style="font:700 .8rem var(--f-body)">Facile</th><th style="font:700 .8rem var(--f-body)">À revoir</th><th style="font:700 .8rem var(--f-body)">Où chercher</th></tr></thead><tbody>'+[['Lire le Hangeul','가, 고, 국, 밥','les mots avec 받침','Modules 2 à 4'],['Se présenter','이에요 / 예요','은/는 : le choix','Module 5'],['Lieux','에 가요','noms de position','Modules 6 et 11'],['Nombres','prix','compteurs','Modules 7 et 8'],['Préférences et états','좋아해요','이/가 et 을/를','Modules 9 et 11'],['Heure et routine','몇 시예요?','몇 시에 + verbe','Module 12']].map(function(r){return '<tr><th style="font:600 .85rem var(--f-body)">'+r[0]+'</th><td><b style="font-size:1.05rem">'+r[1]+'</b></td><td><b style="font-size:1.05rem">'+r[2]+'</b></td><td style="color:var(--muted)">'+r[3]+'</td></tr>'}).join('')+'</tbody></table></div>'+T.p('Deux lignes « à revoir » : c’est normal à ce stade. Six, c’est le signal de recommencer par la lecture.')],
+  ['Continuer à pratiquer',T.ul(['<b>1. Un peu chaque jour</b> : dix cartes et un quiz de 10 questions suffisent pour entretenir ce que vous savez.','<b>2. Particules</b> : 은/는, 이/가, 을/를, -에, -도 — inventez une phrase d’exemple pour chacune.','<b>3. Vocabulaire</b> : repassez les cartes marquées « À revoir » jusqu’à ce qu’il n’en reste plus.','<b>4. À voix haute</b> : relisez le dialogue ci-dessus jusqu’à ce qu’il paraisse naturel, puis jouez-le avec vos propres informations.'])+'<div class="row"><button class="btn primary" data-to="cartes">Cartes (tout le parcours)</button><button class="btn" data-to="quiz">Quiz (tout le parcours)</button></div>'+T.note('done','Au départ, vous ne pouviez pas lire une seule lettre. Maintenant, vous savez lire le Hangeul, vous présenter, commander, vous repérer et mener une vraie conversation en coréen. 계속해요 : continuez !')]
+ ],
+ check:['Je peux me présenter en 4 ou 5 phrases.','Je sais demander et expliquer un lieu.','Je sais commander de la nourriture avec une quantité.','Je sais dire ce que j’aime et n’aime pas.','Je sais décrire mon emploi du temps.','Je choisis les particules selon leur rôle.']};
+
+/* ---------- État ---------- */
+var S={view:'lecons',module:mem.module==='all'?'all':parseInt(mem.module,10),deck:[],i:0,flip:false,dir:'ko',review:false,mix:false,quiz:null};
+if(S.module!=='all'&&!(S.module>=1&&S.module<=13))S.module='all';
+var VIEWS={leçons:'Leçons',cartes:'Cartes',quiz:'Quiz'};
+
+function scopeVFor(n){
+  if(n==='all'||n===13)return V;
+  return V.filter(function(c){return c.w===n});
+}
+function scopeV(){return scopeVFor(S.module)}
+function scopeG(){
+  var n=S.module;
+  if(n==='all'||n===13)return G;
+  return G.filter(function(x){return x.w===n});
+}
+function scopeLabel(){
+  if(S.module==='all')return '<b>Tout le parcours</b> · modules 1 à 13';
+  var w=mod(S.module);return '<b>Module '+S.module+'</b> · '+w.t+(S.module===13?' (tout le parcours)':'');
+}
+function checksDone(n){var f=F[n],d=0;for(var i=0;i<f.check.length;i++)if(mem.checks['w'+n+'-'+i])d++;return d}
+
+/* ---------- Rendu : en-tête et barre ---------- */
+function renderStats(){
+  $('#stats').innerHTML='<span><b>'+V.length+'</b> cartes</span><span><b>'+(G.length+V.length)+'</b> questions de quiz</span><span><b>'+MOD.length+'</b> leçons</span>';
+}
+function renderBar(){
+  var tabs=Object.keys(VIEWS).map(function(k){return '<button class="tab" data-view="'+k+'"'+(S.view===k?' aria-current="page"':'')+'>'+VIEWS[k]+'</button>'}).join('');
+  var chips='<button class="chip" data-module="all" aria-pressed="'+(S.module==='all')+'">Tout</button>'+MOD.map(function(w){return '<button class="chip" data-module="'+w.n+'" title="'+w.t+'" aria-pressed="'+(S.module===w.n)+'">M'+w.n+'</button>'}).join('');
+  $('#bar').innerHTML='<nav class="tabs" aria-label="Mode d’apprentissage">'+tabs+'</nav><div class="chips" role="group" aria-label="Module">'+chips+'</div><div class="scopeline">'+scopeLabel()+'</div>';
+}
+
+/* ---------- Rendu : leçons ---------- */
+function renderOverview(){
+  var cards=MOD.map(function(w){
+    var f=F[w.n],d=checksDone(w.n),t=f.check.length;
+    var nv=scopeVFor(w.n).length;
+    return '<button class="wcard" data-module="'+w.n+'"><span class="kg" aria-hidden="true">'+w.ko+'</span><span class="n">MODULE '+w.n+'</span><h3>'+w.t+'</h3>'+'<span style="font-size:.9rem;color:var(--muted)">'+w.g+'</span><span class="meta">'+nv+' cartes · '+d+'/'+t+' points acquis</span><span class="bartrack"><i style="width:'+Math.round(d/t*100)+'%"></i></span></button>';
+  }).join('');
+  return '<p class="intro-q" style="color:var(--muted);margin-bottom:16px">Choisissez un module pour commencer. Cochez ce que vous savez déjà dans chaque leçon : votre progression est gardée dans ce navigateur.</p><div class="grid">'+cards+'</div>';
+}
+function renderLecon(n){
+  var w=mod(n),f=F[n];
+  var secs=f.secs.map(function(s){return '<section class="sec"><h3>'+s[0]+'</h3>'+s[1]+'</section>'}).join('');
+  var chk='<section class="sec"><h3>Je sais…</h3><ul class="check">'+f.check.map(function(c,i){var id='w'+n+'-'+i;return '<li><label for="'+id+'"><input type="checkbox" id="'+id+'" data-check="'+id+'"'+(mem.checks[id]?' checked':'')+'><span>'+c+'</span></label></li>'}).join('')+'</ul></section>';
+  var prev=n>1?'<button class="btn" data-module="'+(n-1)+'">← M'+(n-1)+'</button>':'';
+  var next=n<13?'<button class="btn" data-module="'+(n+1)+'">M'+(n+1)+' →</button>':'';
+  var nav='<div class="fnav">'+prev+'<span class="sp"></span><button class="btn" data-to="cartes">Cartes du module</button><button class="btn primary" data-to="quiz">Quiz du module</button>'+next+'</div>';
+  return '<article><div class="fhead"><div class="fnum">'+n+'</div><div><h2>'+w.t+'</h2><div class="ko">'+w.ko+' · '+w.g+'</div></div></div><p class="intro">'+f.intro+'</p>'+secs+chk+nav+'</article>';
+}
+function renderLecons(){return S.module==='all'?renderOverview():renderLecon(S.module)}
+
+/* ---------- Rendu : cartes ---------- */
+function buildDeck(){
+  var list=scopeV();
+  if(S.review)list=list.filter(function(c){return !mem.known[c.id]});
+  if(S.mix)list=shuffle(list);
+  S.deck=list.map(function(c){return c.id});
+  S.i=0;S.flip=false;
+}
+function sizeClass(t){return t.length>16?' xlong':(t.length>8?' long':'')}
+function renderCards(){
+  var all=scopeV(),known=all.filter(function(c){return mem.known[c.id]}).length;
+  var tools='<div class="row opts"><button class="btn" data-act="dir" aria-pressed="'+(S.dir==='fr')+'">'+(S.dir==='ko'?'Coréen → Français':'Français → Coréen')+'</button><button class="btn" data-act="mix" aria-pressed="'+S.mix+'">Mélanger</button><button class="btn" data-act="review" aria-pressed="'+S.review+'">À revoir seulement</button><button class="btn" data-act="reset">Remettre à zéro</button></div>';
+  if(!S.deck.length){
+    var msg=S.review?'<b>Rien à revoir ici.</b><br>Toutes les cartes de cette sélection sont marquées « Je sais ». Désactivez « À revoir seulement » pour les repasser.':'<b>Aucune carte pour cette sélection.</b>';
+    return '<div class="deckinfo"><span>0 carte</span><span>'+known+' / '+all.length+' acquises</span></div><div class="empty">'+msg+'</div>'+tools;
+  }
+  var c=byId[S.deck[S.i]],letters=c.cat==='Lettres',front,b1,b2,b1cls='',frontCls='';
+  if(S.dir==='ko'){front=c.ko;b1=letters?c.rom:c.fr;b2=letters?c.fr:c.rom;b1cls=letters?'':' fr'}
+  else{front=letters?c.rom:c.fr;b1=c.ko;b2=letters?c.fr:c.rom;frontCls=letters?'':' fr'}
+  var fclass='big'+frontCls+sizeClass(front);
+  var bclass='big'+b1cls+sizeClass(b1);
+  var st=mem.known[c.id]?' · acquise':'';
+  var card='<div class="card'+(S.flip?' flipped':'')+'" data-act="flip" role="button" tabindex="0" aria-label="Retourner la carte"><div class="inner">'+
+    '<div class="face front"><div class="lab"><span>'+c.cat+'</span><span>M'+c.w+'</span></div><div class="'+fclass+'">'+front+'</div><div class="hint">Touchez pour retourner</div></div>'+
+    '<div class="face back"><div class="lab"><span>'+c.cat+'</span><span>M'+c.w+st+'</span></div><div class="'+bclass+'">'+b1+'</div><div class="small'+(S.dir==='ko'&&!letters?'':' mut')+'">'+b2+'</div></div>'+
+  '</div></div>';
+  var ctrl='<div class="ctrl"><button class="btn" data-act="prev" aria-label="Carte précédente">←</button><button class="btn bad" data-act="again">À revoir</button><button class="btn good" data-act="know">Je sais</button><button class="btn" data-act="next" aria-label="Carte suivante">→</button></div>';
+  return '<div class="deckinfo"><span>Carte '+(S.i+1)+' sur '+S.deck.length+'</span><span>'+known+' / '+all.length+' acquises</span></div>'+card+ctrl+tools;
+}
+
+/* ---------- Quiz ---------- */
+function vocabQ(c){
+  var letters=c.cat==='Lettres',dir=Math.random()<.5?'ko':'fr',text,right,pool,key;
+  var same=V.filter(function(x){return x.cat===c.cat&&x.id!==c.id});
+  if(letters){text='Quel son fait « '+c.ko+' » ?';right=c.rom;key='rom'}
+  else if(dir==='ko'){text='Que signifie « '+c.ko+' » ?';right=c.fr;key='fr'}
+  else{text='Comment dit-on « '+c.fr+' » en coréen ?';right=c.ko;key='ko'}
+  var cand=shuffle(same).map(function(x){return x[key]}).filter(function(v,i,a){return v!==right&&a.indexOf(v)===i});
+  if(cand.length<3){cand=cand.concat(shuffle(V).map(function(x){return x[key]}).filter(function(v){return v!==right&&cand.indexOf(v)<0}))}
+  var wrongs=cand.slice(0,3);
+  var why=c.ko+' · '+c.rom+' · '+c.fr+' (module '+c.w+')';
+  return mkQ(text,right,wrongs,why);
+}
+function mkQ(text,right,wrongs,why){
+  var opts=shuffle([right].concat(wrongs));
+  return {q:text,opts:opts,a:opts.indexOf(right),why:why};
+}
+function startQuiz(n){
+  var g=shuffle(scopeG()),vs=shuffle(scopeV()),items=[],half=Math.ceil(n/2);
+  g.slice(0,half).forEach(function(x){items.push(mkQ(x.q,x.r,x.x,x.why))});
+  var gi=Math.min(half,g.length),k=0;
+  while(items.length<n&&k<vs.length){items.push(vocabQ(vs[k++]))}
+  while(items.length<n&&gi<g.length){var x=g[gi++];items.push(mkQ(x.q,x.r,x.x,x.why))}
+  S.quiz={items:shuffle(items),i:0,score:0,picked:null,wrong:[],done:false,n:n};
+}
+function renderQuiz(){
+  var Q=S.quiz;
+  if(!Q){
+    var nv=scopeV().length,ng=scopeG().length;
+    return '<div class="panel"><h2 style="font:800 1.6rem var(--f-display);margin-bottom:8px">Quiz à choix multiple</h2><p class="intro-q" style="color:var(--muted);margin-bottom:16px">Mélange de questions de grammaire et de vocabulaire tirées de la sélection : '+nv+' mots et '+ng+' questions de grammaire. Chaque réponse est expliquée.</p><div class="row"><button class="btn primary" data-act="start" data-n="10">10 questions</button><button class="btn" data-act="start" data-n="20">20 questions</button></div></div>';
+  }
+  if(Q.done){
+    var pct=Math.round(Q.score/Q.items.length*100);
+    var msg=pct>=90?'Excellent. Vous maîtrisez cette sélection.':pct>=70?'Bien. Il reste quelques points à consolider.':pct>=50?'À mi-chemin. Relisez les leçons concernées et refaites un quiz.':'Reprenez les leçons, puis les cartes, avant de réessayer.';
+    var miss=Q.wrong.length?'<h3 style="font:700 1.05rem var(--f-display);margin-top:18px">À revoir</h3><div class="miss">'+Q.wrong.map(function(m){return '<div>'+m.q+'<br><b>'+m.right+'</b> · '+m.why+'</div>'}).join('')+'</div>':'<p style="margin:14px 0;color:var(--good);font-weight:600">Aucune erreur.</p>';
+    return '<div class="panel"><div class="score">'+Q.score+'<small> / '+Q.items.length+'</small></div><p style="margin-top:6px">'+msg+'</p>'+miss+'<div class="row"><button class="btn primary" data-act="start" data-n="'+Q.n+'">Rejouer</button><button class="btn" data-to="lecons">Relire les leçons</button><button class="btn" data-act="quitquiz">Changer de sélection</button></div></div>';
+  }
+  var it=Q.items[Q.i],a=Q.picked!==null;
+  var opts=it.opts.map(function(o,i){
+    var cls='qo';
+    if(a){if(i===it.a)cls+=' ok';else if(i===Q.picked)cls+=' ko';else cls+=' dim'}
+    return '<button class="'+cls+'" data-act="pick" data-i="'+i+'"'+(a?' disabled':'')+'><span class="kb">'+(i+1)+'</span><span>'+o+'</span></button>';
+  }).join('');
+  var fb='';
+  if(a){var ok=Q.picked===it.a;fb='<div class="why '+(ok?'ok':'ko')+'"><b>'+(ok?'Correct.':'Pas tout à fait.')+'</b>'+it.why+'</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="nextq">'+(Q.i+1<Q.items.length?'Question suivante':'Voir le résultat')+'</button></div>'}
+  return '<div class="qhead"><span>Question '+(Q.i+1)+' sur '+Q.items.length+'</span><span>Score : '+Q.score+'</span></div><div class="qbar"><i style="width:'+(Q.i/Q.items.length*100)+'%"></i></div><h2 class="qprompt">'+it.q+'</h2><div class="qopts">'+opts+'</div>'+fb;
+}
+
+/* ---------- Orchestration ---------- */
+function render(){
+  renderBar();
+  var html=S.view==='cartes'?renderCards():S.view==='quiz'?renderQuiz():renderLecons();
+  $('#app').innerHTML=html;
+}
+function toTop(){try{window.scrollTo({top:0})}catch(e){}}
+function setModule(w){
+  S.module=w;mem.module=w;save();S.quiz=null;buildDeck();render();toTop();
+}
+function setView(v){
+  if(!VIEWS[v])v='lecons';
+  if(S.view!==v){S.view=v;if(v==='cartes')buildDeck();}
+  render();toTop();
+}
+function go(n){S.i=(S.i+n+S.deck.length)%S.deck.length;S.flip=false;render()}
+function mark(v){
+  var id=S.deck[S.i];if(!id)return;
+  if(v)mem.known[id]=1;else delete mem.known[id];
+  save();
+  if(S.deck.length>1)go(1);else{S.flip=false;render()}
+}
+function pick(i){
+  var Q=S.quiz;if(!Q||Q.picked!==null||Q.done)return;
+  var it=Q.items[Q.i];Q.picked=i;
+  if(i===it.a)Q.score++;else Q.wrong.push({q:it.q,right:it.opts[it.a],why:it.why});
+  render();
+}
+function nextq(){
+  var Q=S.quiz;if(!Q||Q.picked===null)return;
+  if(Q.i+1<Q.items.length){Q.i++;Q.picked=null}else{Q.done=true}
+  render();
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-view],[data-module],[data-to],[data-act]');
+  if(!t)return;
+  if(t.dataset.view){location.hash=t.dataset.view;return}
+  if(t.dataset.module){var v=t.dataset.module;setModule(v==='all'?'all':parseInt(v,10));return}
+  if(t.dataset.to){if(t.dataset.to===S.view){render()}else{location.hash=t.dataset.to}return}
+  switch(t.dataset.act){
+    case 'flip':S.flip=!S.flip;render();break;
+    case 'next':go(1);break;
+    case 'prev':go(-1);break;
+    case 'know':mark(true);break;
+    case 'again':mark(false);break;
+    case 'dir':S.dir=S.dir==='ko'?'fr':'ko';S.flip=false;render();break;
+    case 'mix':S.mix=!S.mix;buildDeck();render();break;
+    case 'review':S.review=!S.review;buildDeck();render();break;
+    case 'reset':scopeV().forEach(function(c){delete mem.known[c.id]});save();buildDeck();render();break;
+    case 'start':startQuiz(parseInt(t.dataset.n,10));render();toTop();break;
+    case 'quitquiz':S.quiz=null;render();break;
+    case 'pick':pick(parseInt(t.dataset.i,10));break;
+    case 'nextq':nextq();break;
+  }
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t&&t.dataset&&t.dataset.check){if(t.checked)mem.checks[t.dataset.check]=1;else delete mem.checks[t.dataset.check];save()}
+});
+document.addEventListener('keydown',function(e){
+  var tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='select'||tag==='textarea')return;
+  if(S.view==='cartes'){
+    if(e.key==='ArrowRight'){e.preventDefault();if(S.deck.length)go(1)}
+    else if(e.key==='ArrowLeft'){e.preventDefault();if(S.deck.length)go(-1)}
+    else if((e.key===' '||e.key==='Enter')&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();S.flip=!S.flip;render();var c=$('.card');if(c)c.focus()}
+    else if(e.key===' '&&tag!=='button'){e.preventDefault();S.flip=!S.flip;render()}
+  }else if(S.view==='quiz'&&S.quiz&&!S.quiz.done){
+    var n=parseInt(e.key,10);
+    if(n>=1&&n<=4&&S.quiz.picked===null&&n<=S.quiz.items[S.quiz.i].opts.length)pick(n-1);
+    else if((e.key==='Enter'||e.key==='ArrowRight')&&S.quiz.picked!==null&&tag!=='button'){e.preventDefault();nextq()}
+  }
+});
+function fromHash(){
+  var h=(location.hash||'').replace('#','');
+  setView(VIEWS[h]?h:'lecons');
+}
+window.addEventListener('hashchange',fromHash);
+
+renderStats();
+S.view=VIEWS[(location.hash||'').replace('#','')]?(location.hash||'').replace('#',''):'lecons';
+buildDeck();
+render();
+})();
+</script>
+
+</body></html>
