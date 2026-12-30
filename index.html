@@ -61,11 +61,21 @@ p{margin:0}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .tab{border:0;background:transparent;border-radius:9px;min-height:44px;font-weight:600;color:var(--muted)}
 .tab[aria-current="page"]{background:var(--amber);color:#1C1B2E}
-.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
-.chip{flex:0 0 auto;min-width:46px;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--surface);border-radius:999px;font-weight:600;font-variant-numeric:tabular-nums}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.scopeline{font-size:.88rem;color:var(--muted);margin-top:8px}
+.pathwrap{margin-top:12px}
+.path{position:relative;display:grid;grid-template-columns:repeat(7,1fr);row-gap:14px}
+.path::before,.path::after{content:"";position:absolute;left:7%;right:7%;height:3px;border-radius:2px;background:var(--line)}
+.path::before{top:22px}
+.path::after{bottom:22px}
+.path .bend{position:absolute;right:calc(7% - 2px);top:22px;bottom:22px;width:3px;border-radius:2px;background:var(--line)}
+.node{position:relative;z-index:1;justify-self:center;width:min(46px,92%);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums;display:grid;place-items:center;padding:0}
+.node.all{font-size:.72rem}
+.node.done{background:var(--amber);border-color:var(--amber);color:#1C1B2E}
+.node[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
+.node.next{border-color:var(--amber);animation:node-pulse 1.6s ease-in-out infinite}
+@keyframes node-pulse{0%,100%{box-shadow:0 0 0 0 rgba(247,181,49,.45)}50%{box-shadow:0 0 0 9px rgba(247,181,49,0)}}
+.scopeline{font-size:.88rem;color:var(--muted);margin-top:10px}
 .scopeline b{color:var(--ink)}
+.scopeline .nextstep{color:var(--amber-ink);font-weight:700}
 
 main{padding-top:22px;min-height:50vh}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600}
@@ -79,10 +89,9 @@ main{padding-top:22px;min-height:50vh}
 /* Vue d’ensemble */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .wcard{position:relative;text-align:left;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:132px;display:flex;flex-direction:column;gap:4px}
-.wcard:hover{border-color:var(--amber)}
 .wcard .n{font:800 .8rem var(--f-display);letter-spacing:.1em;color:var(--amber-ink)}
 .wcard h3{font:700 1.15rem/1.2 var(--f-display)}
-.wcard .kg{position:absolute;right:10px;top:6px;font:700 2.4rem/1 var(--f-ko);color:var(--line)}
+.wcard .kg{position:absolute;right:10px;top:6px;font:700 2.4rem/1 var(--f-ko);color:var(--line);transition:color .25s ease,text-shadow .25s ease}
 .wcard .meta{margin-top:auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:10px}
 .bartrack{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
 .bartrack i{display:block;height:100%;background:var(--good)}
@@ -192,7 +201,52 @@ tr:last-child td{border-bottom:0}
 .miss div{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:.92rem}
 .miss b{color:var(--good)}
 .intro-q{max-width:56ch}
+
+/* Chargement : 안녕하세요 se remplit syllabe par syllabe, le jaune balayant chaque syllabe de gauche à droite */
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#13121D;animation:loader-out .3s ease 1.55s forwards}
+.loader .word{font:700 clamp(2.6rem,13vw,7.5rem)/1.15 var(--f-ko);letter-spacing:.02em;white-space:nowrap;animation:loader-zoom .25s ease 1.38s forwards}
+.loader .word span{color:#2F2E44;background:linear-gradient(90deg,#F7B531 50%,#2F2E44 50%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:loader-fill .38s ease-in-out forwards}
+.loader .word span:nth-child(1){animation-delay:.05s}
+.loader .word span:nth-child(2){animation-delay:.29s}
+.loader .word span:nth-child(3){animation-delay:.53s}
+.loader .word span:nth-child(4){animation-delay:.77s}
+.loader .word span:nth-child(5){animation-delay:1.01s}
+@keyframes loader-fill{to{background-position:0 0}}
+@supports not ((-webkit-background-clip:text) or (background-clip:text)){
+  .loader .word span{-webkit-text-fill-color:#2F2E44;animation:loader-fill-color .38s ease-in-out forwards}
+  @keyframes loader-fill-color{to{color:#F7B531;-webkit-text-fill-color:#F7B531}}
+}
+@keyframes loader-zoom{to{transform:scale(1.06)}}
+@keyframes loader-out{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion: reduce){
+  .loader{animation-duration:.01s;animation-delay:.01s}
+  .loader .word,.loader .word span{animation-duration:.01s;animation-delay:0s}
+}
+
+/* Survol et focus : cartes de modules et boutons */
+.wcard,.btn,.tab,.node{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+@media (hover:hover) and (pointer:fine){
+  .wcard:hover{transform:translateY(-3px);border-color:var(--amber)}
+  .wcard:hover .kg{color:color-mix(in srgb,var(--amber) 32%,transparent);text-shadow:0 0 18px color-mix(in srgb,var(--amber) 60%,transparent),0 0 44px color-mix(in srgb,var(--amber) 38%,transparent)}
+  .btn:hover:not(:disabled),.tab:hover{transform:translateY(-2px);border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 8px 24px rgba(247,181,49,.18)}
+  .node:hover{transform:translateY(-2px);border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 6px 18px rgba(247,181,49,.25)}
+}
+.wcard:focus-visible{transform:translateY(-3px);border-color:var(--amber)}
+.wcard:focus-visible .kg{color:color-mix(in srgb,var(--amber) 32%,transparent);text-shadow:0 0 18px color-mix(in srgb,var(--amber) 60%,transparent),0 0 44px color-mix(in srgb,var(--amber) 38%,transparent)}
+.btn:focus-visible,.tab:focus-visible{transform:translateY(-2px);border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 8px 24px rgba(247,181,49,.18)}
+.node:focus-visible{transform:translateY(-2px);border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 6px 18px rgba(247,181,49,.25)}
+@media (prefers-reduced-motion: reduce){
+  .wcard,.btn,.tab,.node{transition:none}
+  .node.next{animation:none;box-shadow:0 0 0 2px var(--amber)}
+  .wcard:hover,.btn:hover,.tab:hover,.node:hover,.wcard:focus-visible,.btn:focus-visible,.tab:focus-visible,.node:focus-visible{transform:none}
+}
+
+/* Footer */
+.footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.9rem}
 </style>
+
+<div class="loader" id="loader" aria-hidden="true"><div class="word" lang="ko"><span>안</span><span>녕</span><span>하</span><span>세</span><span>요</span></div></div>
+<noscript><style>.loader{display:none}</style></noscript>
 
 <div class="wrap">
   <header class="hero">
@@ -204,9 +258,11 @@ tr:last-child td{border-bottom:0}
   </header>
   <div class="bar" id="bar"></div>
   <main id="app" aria-live="polite"></main>
+  <footer class="footer">© 2026 Enzo Gauthier · Made by him</footer>
 </div>
 
 <script>
+setTimeout(function(){var l=document.getElementById('loader');if(l)l.remove()},2200);
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -678,7 +734,7 @@ F[13]={intro:'Le module qui relie tout : les particules, les structures de phras
   ['Demandes et préférences',T.p('<b>주세요 avec une quantité</b>')+T.ex([['물 주세요.','mul ju-se-yo','De l’eau, s’il vous plaît.'],['커피 한 잔 주세요.','keo-pi han jan ju-se-yo','Un café, s’il vous plaît.'],['비빔밥 한 그릇 주세요.','bi-bim-bap han geu-reut ju-se-yo','Un bibimbap, s’il vous plaît.']])+T.p('<b>좋아해요 / 싫어해요 avec 을/를 et 안</b>')+T.ex([['저는 김치를 좋아해요.','jeo-neun gim-chi-reul jo-a-hae-yo','J’aime le kimchi.'],['저는 매운 음식을 안 좋아해요.','jeo-neun mae-un eum-si-geul an jo-a-hae-yo','Je n’aime pas la nourriture épicée.'],['뭐를 좋아해요?','mwo-reul jo-a-hae-yo','Qu’est-ce que vous aimez ?']])],
   ['Tout relier : cinq gestes',T.ul(['<b>1. Se présenter</b> : 저는 마리예요. 저는 캐나다에서 왔어요.','<b>2. Dire son statut</b> : 저는 교환학생이에요.','<b>3. Demander un lieu</b> : 식당이 어디에 있어요?','<b>4. Dire une préférence</b> : 저는 비빔밥을 좋아해요.','<b>5. Commander poliment</b> : 비빔밥 한 그릇 주세요.'])+T.note('remember','Voilà ce que « parler coréen » veut dire à ce niveau : pas de longues phrases, mais des phrases courtes et correctes, reliées dans un ordre sensé. Chaque structure ci-dessus vient d’un module du parcours. Si vous réussissez ces cinq gestes, vous pouvez gérer une vraie situation du quotidien.')],
   ['Une conversation plus longue',T.dlg([['A','안녕하세요. 이름이 뭐예요?','an-nyeong-ha-se-yo. i-reu-mi mwo-ye-yo','Bonjour. Comment vous appelez-vous ?'],['B','저는 마리예요. 저는 캐나다에서 왔어요.','jeo-neun ma-ri-ye-yo. jeo-neun kae-na-da-e-seo wa-sseo-yo','Je suis Marie. Je viens du Canada.'],['A','저는 민수예요. 학생이에요?','jeo-neun min-su-ye-yo. hak-saeng-i-e-yo','Je suis Minsu. Vous êtes étudiante ?'],['B','네, 교환학생이에요. 식당이 어디에 있어요?','ne, gyo-hwan-hak-saeng-i-e-yo. sik-dang-i eo-di-e i-sseo-yo','Oui, étudiante en échange. Où est la cafétéria ?'],['A','식당은 도서관 옆에 있어요.','sik-dang-eun do-seo-gwan yeo-pe i-sseo-yo','La cafétéria est à côté de la bibliothèque.'],['B','감사합니다. 저는 비빔밥을 좋아해요.','gam-sa-ham-ni-da. jeo-neun bi-bim-ba-beul jo-a-hae-yo','Merci. J’aime le bibimbap.'],['A','저도 좋아해요. 같이 가요.','jeo-do jo-a-hae-yo. ga-chi ga-yo','Moi aussi. Allons-y ensemble.']])+T.p('Comptez les structures dans ce dialogue : 이에요 / 예요, 에서 왔어요, 이/가 어디에 있어요, 은/는, -도, un nom de position, 좋아해요, -에.')],
-  ['Faites le point',T.p('Regardez chaque domaine honnêtement : ce qui est facile est acquis, le reste dit exactement quel module retravailler.')+'<div class="scroll"><table><thead><tr><th style="font:700 .8rem var(--f-body)">Domaine</th><th style="font:700 .8rem var(--f-body)">Facile</th><th style="font:700 .8rem var(--f-body)">À revoir</th><th style="font:700 .8rem var(--f-body)">Où chercher</th></tr></thead><tbody>'+[['Lire le Hangeul','가, 고, 국, 밥','les mots avec 받침','Modules 2 à 4'],['Se présenter','이에요 / 예요','은/는 : le choix','Module 5'],['Lieux','에 가요','noms de position','Modules 6 et 11'],['Nombres','prix','compteurs','Modules 7 et 8'],['Préférences et états','좋아해요','이/가 et 을/를','Modules 9 et 11'],['Heure et routine','몇 시예요?','몇 시에 + verbe','Module 12']].map(function(r){return '<tr><th style="font:600 .85rem var(--f-body)">'+r[0]+'</th><td><b style="font-size:1.05rem">'+r[1]+'</b></td><td><b style="font-size:1.05rem">'+r[2]+'</b></td><td style="color:var(--muted)">'+r[3]+'</td></tr>'}).join('')+'</tbody></table></div>'+T.p('Deux lignes « à revoir » : c’est normal à ce stade. Six, c’est le signal de recommencer par la lecture.')],
+  ['Faites le point',T.p('Regardez chaque domaine honnêtement : ce qui est facile est acquis, le reste dit exactement quel module retravailler.')+'<div class="scroll"><table><thead><tr><th style="font:700 .8rem var(--f-body)">Domaine</th><th style="font:700 .8rem var(--f-body)">Facile</th><th style="font:700 .8rem var(--f-body)">À revoir</th><th style="font:700 .8rem var(--f-body)">Où chercher</th></tr></thead><tbody>'+[['Lire le Hangeul','가, 고, 국, 밥','les mots avec 받침','Modules 2 à 4'],['Se présenter','이에요 / 예요','은/는 : le choix','Module 5'],['Lieux','에 가요','noms de position','Modules 6 et 11'],['Nombres','prix','compteurs','Modules 7 et 8'],['Préférences et états','좋아해요','이/가 et 을/를','Modules 9 et 10'],['Heure et routine','몇 시예요?','몇 시에 + verbe','Module 12']].map(function(r){return '<tr><th style="font:600 .85rem var(--f-body)">'+r[0]+'</th><td><b style="font-size:1.05rem">'+r[1]+'</b></td><td><b style="font-size:1.05rem">'+r[2]+'</b></td><td style="color:var(--muted)">'+r[3]+'</td></tr>'}).join('')+'</tbody></table></div>'+T.p('Deux lignes « à revoir » : c’est normal à ce stade. Six, c’est le signal de recommencer par la lecture.')],
   ['Continuer à pratiquer',T.ul(['<b>1. Un peu chaque jour</b> : dix cartes et un quiz de 10 questions suffisent pour entretenir ce que vous savez.','<b>2. Particules</b> : 은/는, 이/가, 을/를, -에, -도 — inventez une phrase d’exemple pour chacune.','<b>3. Vocabulaire</b> : repassez les cartes marquées « À revoir » jusqu’à ce qu’il n’en reste plus.','<b>4. À voix haute</b> : relisez le dialogue ci-dessus jusqu’à ce qu’il paraisse naturel, puis jouez-le avec vos propres informations.'])+'<div class="row"><button class="btn primary" data-to="cartes">Cartes (tout le parcours)</button><button class="btn" data-to="quiz">Quiz (tout le parcours)</button></div>'+T.note('done','Au départ, vous ne pouviez pas lire une seule lettre. Maintenant, vous savez lire le Hangeul, vous présenter, commander, vous repérer et mener une vraie conversation en coréen. 계속해요 : continuez !')]
  ],
  check:['Je peux me présenter en 4 ou 5 phrases.','Je sais demander et expliquer un lieu.','Je sais commander de la nourriture avec une quantité.','Je sais dire ce que j’aime et n’aime pas.','Je sais décrire mon emploi du temps.','Je choisis les particules selon leur rôle.']};
@@ -710,8 +766,18 @@ function renderStats(){
 }
 function renderBar(){
   var tabs=Object.keys(VIEWS).map(function(k){return '<button class="tab" data-view="'+k+'"'+(S.view===k?' aria-current="page"':'')+'>'+VIEWS[k]+'</button>'}).join('');
-  var chips='<button class="chip" data-module="all" aria-pressed="'+(S.module==='all')+'">Tout</button>'+MOD.map(function(w){return '<button class="chip" data-module="'+w.n+'" title="'+w.t+'" aria-pressed="'+(S.module===w.n)+'">M'+w.n+'</button>'}).join('');
-  $('#bar').innerHTML='<nav class="tabs" aria-label="Mode d’apprentissage">'+tabs+'</nav><div class="chips" role="group" aria-label="Module">'+chips+'</div><div class="scopeline">'+scopeLabel()+'</div>';
+  var nextMod=null;
+  MOD.forEach(function(w){if(nextMod===null&&checksDone(w.n)<F[w.n].check.length)nextMod=w});
+  function nodeBtn(w){
+    if(w==='all')return '<button class="node all" data-module="all" aria-pressed="'+(S.module==='all')+'" aria-label="Tout le parcours">Tout</button>';
+    var done=checksDone(w.n)>=F[w.n].check.length;
+    var cls='node'+(done?' done':'')+(nextMod&&nextMod.n===w.n?' next':'');
+    return '<button class="'+cls+'" data-module="'+w.n+'" title="Module '+w.n+' · '+w.t+'" aria-label="Module '+w.n+' : '+w.t+(done?' (terminé)':'')+(nextMod&&nextMod.n===w.n?' (prochaine étape)':'')+'" aria-pressed="'+(S.module===w.n)+'">'+(done?'✓':w.n)+'</button>';
+  }
+  var order=['all',1,2,3,4,5,6,13,12,11,10,9,8,7];
+  var nodes=order.map(function(n){return nodeBtn(n==='all'?'all':mod(n))}).join('');
+  var nextLine=nextMod?' · <span class="nextstep">Prochaine étape : Module '+nextMod.n+' · '+nextMod.t+'</span>':' · <span class="nextstep">Parcours terminé, bravo !</span>';
+  $('#bar').innerHTML='<nav class="tabs" aria-label="Mode d’apprentissage">'+tabs+'</nav><div class="pathwrap"><div class="path" role="group" aria-label="Parcours des modules"><span class="bend" aria-hidden="true"></span>'+nodes+'</div><div class="scopeline">'+scopeLabel()+nextLine+'</div></div>';
 }
 
 /* ---------- Rendu : leçons ---------- */
