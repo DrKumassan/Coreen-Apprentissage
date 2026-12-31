@@ -58,9 +58,10 @@ p{margin:0}
 
 /* Barre */
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);padding-block:8px 10px;border-bottom:1px solid var(--line)}
+@media (max-width:600px){.bar{position:static}}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .tab{border:0;background:transparent;border-radius:9px;min-height:44px;font-weight:600;color:var(--muted)}
-.tab[aria-current="page"]{background:var(--amber);color:#1C1B2E}
+.tab[aria-current="page"]{background:var(--ink);color:var(--bg)}
 .pathwrap{margin-top:12px}
 .path{position:relative;display:grid;grid-template-columns:repeat(7,1fr);row-gap:14px}
 .path::before,.path::after{content:"";position:absolute;left:7%;right:7%;height:3px;border-radius:2px;background:var(--line)}
@@ -71,7 +72,7 @@ p{margin:0}
 .node.all{font-size:.72rem}
 .node.done{background:var(--amber);border-color:var(--amber);color:#1C1B2E}
 .node[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
-.node.next{border-color:var(--amber);animation:node-pulse 1.6s ease-in-out infinite}
+.node.next{border-color:var(--amber);animation:node-pulse 1.6s ease-in-out 3}
 @keyframes node-pulse{0%,100%{box-shadow:0 0 0 0 rgba(247,181,49,.45)}50%{box-shadow:0 0 0 9px rgba(247,181,49,0)}}
 .scopeline{font-size:.88rem;color:var(--muted);margin-top:10px}
 .scopeline b{color:var(--ink)}
@@ -90,7 +91,9 @@ main{padding-top:22px;min-height:50vh}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .wcard{position:relative;text-align:left;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:132px;display:flex;flex-direction:column;gap:4px}
 .wcard .n{font:800 .8rem var(--f-display);letter-spacing:.1em;color:var(--amber-ink)}
-.wcard h3{font:700 1.15rem/1.2 var(--f-display)}
+.wcard .h{display:block;font:700 1.15rem/1.2 var(--f-display)}
+.wcard.next{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.wcard .tagnext{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-ink)}
 .wcard .kg{position:absolute;right:10px;top:6px;font:700 2.4rem/1 var(--f-ko);color:var(--line);transition:color .25s ease,text-shadow .25s ease}
 .wcard .meta{margin-top:auto;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:10px}
 .bartrack{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
@@ -203,14 +206,14 @@ tr:last-child td{border-bottom:0}
 .intro-q{max-width:56ch}
 
 /* Chargement : 안녕하세요 se remplit syllabe par syllabe, le jaune balayant chaque syllabe de gauche à droite */
-.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#13121D;animation:loader-out .3s ease 1.55s forwards}
-.loader .word{font:700 clamp(2.6rem,13vw,7.5rem)/1.15 var(--f-ko);letter-spacing:.02em;white-space:nowrap;animation:loader-zoom .25s ease 1.38s forwards}
-.loader .word span{color:#2F2E44;background:linear-gradient(90deg,#F7B531 50%,#2F2E44 50%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:loader-fill .38s ease-in-out forwards}
-.loader .word span:nth-child(1){animation-delay:.05s}
-.loader .word span:nth-child(2){animation-delay:.29s}
-.loader .word span:nth-child(3){animation-delay:.53s}
-.loader .word span:nth-child(4){animation-delay:.77s}
-.loader .word span:nth-child(5){animation-delay:1.01s}
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#13121D;animation:loader-out .3s ease 1.1s forwards}
+.loader .word{font:700 clamp(2.6rem,13vw,7.5rem)/1.15 var(--f-ko);letter-spacing:.02em;white-space:nowrap;animation:loader-zoom .2s ease 1s forwards}
+.loader .word span{color:#2F2E44;background:linear-gradient(90deg,#F7B531 50%,#2F2E44 50%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:loader-fill .3s ease-in-out forwards}
+.loader .word span:nth-child(1){animation-delay:.04s}
+.loader .word span:nth-child(2){animation-delay:.22s}
+.loader .word span:nth-child(3){animation-delay:.40s}
+.loader .word span:nth-child(4){animation-delay:.58s}
+.loader .word span:nth-child(5){animation-delay:.76s}
 @keyframes loader-fill{to{background-position:0 0}}
 @supports not ((-webkit-background-clip:text) or (background-clip:text)){
   .loader .word span{-webkit-text-fill-color:#2F2E44;animation:loader-fill-color .38s ease-in-out forwards}
@@ -254,6 +257,7 @@ tr:last-child td{border-bottom:0}
     <div class="eyebrow">한국어 · Coréen débutant</div>
     <h1>Apprendre le coréen</h1>
     <p class="sub">Un parcours complet pour débuter, à votre rythme : 13 modules, des leçons claires, des cartes de vocabulaire et des quiz pour pratiquer.</p>
+    <div id="cta" style="margin-top:16px"></div>
     <div class="stats" id="stats"></div>
   </header>
   <div class="bar" id="bar"></div>
@@ -262,7 +266,7 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <script>
-setTimeout(function(){var l=document.getElementById('loader');if(l)l.remove()},2200);
+(function(){var l=document.getElementById('loader');if(!l)return;var seen=false;try{seen=sessionStorage.getItem('kr-seen')==='1';sessionStorage.setItem('kr-seen','1')}catch(e){}if(seen){l.remove();return}setTimeout(function(){l.remove()},1400)})();
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -774,18 +778,20 @@ function renderBar(){
     var cls='node'+(done?' done':'')+(nextMod&&nextMod.n===w.n?' next':'');
     return '<button class="'+cls+'" data-module="'+w.n+'" title="Module '+w.n+' · '+w.t+'" aria-label="Module '+w.n+' : '+w.t+(done?' (terminé)':'')+(nextMod&&nextMod.n===w.n?' (prochaine étape)':'')+'" aria-pressed="'+(S.module===w.n)+'">'+(done?'✓':w.n)+'</button>';
   }
-  var order=['all',1,2,3,4,5,6,13,12,11,10,9,8,7];
+  var order=['all',1,2,3,4,5,6,7,8,9,10,11,12,13];
   var nodes=order.map(function(n){return nodeBtn(n==='all'?'all':mod(n))}).join('');
   var nextLine=nextMod?' · <span class="nextstep">Prochaine étape : Module '+nextMod.n+' · '+nextMod.t+'</span>':' · <span class="nextstep">Parcours terminé, bravo !</span>';
+  $('#cta').innerHTML=nextMod?'<button class="btn primary" data-module="'+nextMod.n+'">'+(checksDone(nextMod.n)>0?'Continuer':'Commencer')+' · Module '+nextMod.n+' · '+nextMod.t+'</button>':'<button class="btn" data-module="1">Revoir le module 1</button>';
   $('#bar').innerHTML='<nav class="tabs" aria-label="Mode d’apprentissage">'+tabs+'</nav><div class="pathwrap"><div class="path" role="group" aria-label="Parcours des modules"><span class="bend" aria-hidden="true"></span>'+nodes+'</div><div class="scopeline">'+scopeLabel()+nextLine+'</div></div>';
 }
 
 /* ---------- Rendu : leçons ---------- */
 function renderOverview(){
+  var nm=null;MOD.forEach(function(w){if(nm===null&&checksDone(w.n)<F[w.n].check.length)nm=w.n});
   var cards=MOD.map(function(w){
     var f=F[w.n],d=checksDone(w.n),t=f.check.length;
     var nv=scopeVFor(w.n).length;
-    return '<button class="wcard" data-module="'+w.n+'"><span class="kg" aria-hidden="true">'+w.ko+'</span><span class="n">MODULE '+w.n+'</span><h3>'+w.t+'</h3>'+'<span style="font-size:.9rem;color:var(--muted)">'+w.g+'</span><span class="meta">'+nv+' cartes · '+d+'/'+t+' points acquis</span><span class="bartrack"><i style="width:'+Math.round(d/t*100)+'%"></i></span></button>';
+    return '<button class="wcard'+(nm===w.n?' next':'')+'" data-module="'+w.n+'"><span class="kg" aria-hidden="true">'+w.ko+'</span><span class="n">MODULE '+w.n+'</span>'+(nm===w.n?'<span class="tagnext">Continuer</span>':'')+'<span class="h">'+w.t+'</span>'+'<span style="font-size:.9rem;color:var(--muted)">'+w.g+'</span><span class="meta">'+nv+' cartes · '+d+'/'+t+' points acquis</span><span class="bartrack"><i style="width:'+Math.round(d/t*100)+'%"></i></span></button>';
   }).join('');
   return '<p class="intro-q" style="color:var(--muted);margin-bottom:16px">Choisissez un module pour commencer. Cochez ce que vous savez déjà dans chaque leçon : votre progression est gardée dans ce navigateur.</p><div class="grid">'+cards+'</div>';
 }
